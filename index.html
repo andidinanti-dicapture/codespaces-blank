@@ -2465,7 +2465,7 @@
       refreshDueBadgeAndList();
       // ===================== ACCESS CODE LOCK (GOOGLE SHEETS + APPS SCRIPT) =====================
       // Paste your deployed Google Apps Script Web App URL (ending in /exec) right here:
-      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxwP1L7yobEVkXoeBLjXrlUpgn1s_uZcF_IU5uGFtuWPEnDjZg9ywjgLlZjX2r7Zn0kwQ/exec';
+      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwTq0SQnlrMpsp39MsucP1TNActid56ZJuq6OYzmGtZOTN30t8ET34n6nay20zYOUwmVQ/exec';
       const ACCESS_KEY = 'dicapture_verified_access_code';
 
       const lockScreen = document.getElementById('lockScreen');
@@ -2509,12 +2509,29 @@
         lockBtn.textContent = 'Checking code…';
 
         try {
-          const res = await fetch(APPS_SCRIPT_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ code }),
+          const data = await new Promise((resolve, reject) => {
+            const cbName = '_zcCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+            const script = document.createElement('script');
+            const timer = setTimeout(() => {
+              cleanup();
+              reject(new Error('timeout'));
+            }, 12000);
+            function cleanup() {
+              clearTimeout(timer);
+              try { delete window[cbName]; } catch (err) { window[cbName] = undefined; }
+              if (script.parentNode) script.parentNode.removeChild(script);
+            }
+            window[cbName] = (resp) => {
+              cleanup();
+              resolve(resp);
+            };
+            script.onerror = () => {
+              cleanup();
+              reject(new Error('script blocked'));
+            };
+            script.src = APPS_SCRIPT_URL + '?code=' + encodeURIComponent(code) + '&callback=' + cbName;
+            document.head.appendChild(script);
           });
-          const data = await res.json();
           if (data && data.ok) {
             try { localStorage.setItem(ACCESS_KEY, code); } catch (err) {}
             lockScreen.classList.add('hidden');
@@ -2525,7 +2542,7 @@
             lockPw.select();
           }
         } catch (err) {
-          lockErr.textContent = 'Could not reach verification server. Please check your connection and try again.';
+          lockErr.textContent = 'Could not reach verification server (' + (err && err.message ? err.message : 'network') + ').';
           lockErr.classList.remove('hidden');
         } finally {
           lockBtn.disabled = false;
