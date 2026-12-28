@@ -25,7 +25,7 @@
             ink: '#f6ece8',
             'ink-muted': '#e4c2b9',
             slate: '#c9afa6',
-            peach: '#063833',
+            peach: '#d2927b',
             gold: '#d69e33',
             coral: '#e4a78c',
             blush: '#1f6f66',
@@ -59,10 +59,10 @@
     .hardcover-frame {
       background: linear-gradient(135deg, #f6ece8 0%, #e4c2b9 55%, #d2927b 100%);
       box-shadow:
-        0 30px 54px -26px rgba(6, 56, 51, 0.45),
-        0 12px 22px -12px rgba(6, 56, 51, 0.28),
-        inset 0 1px 0 rgba(228, 194, 185, 0.22),
-        inset 0 -2px 4px rgba(0, 0, 0, 0.35);
+        0 30px 54px -26px rgba(4, 24, 21, 0.6),
+        0 12px 22px -12px rgba(4, 24, 21, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -2px 4px rgba(6, 56, 51, 0.18);
     }
     .book-spine-left { box-shadow: inset -18px 0 28px -20px rgba(6, 56, 51, 0.24); }
     .book-spine-right { box-shadow: inset 18px 0 28px -20px rgba(6, 56, 51, 0.22); }
@@ -70,7 +70,7 @@
       background: linear-gradient(to right, rgba(30,28,25,0) 0%, rgba(30,28,25,0.08) 38%, rgba(30,28,25,0.22) 50%, rgba(30,28,25,0.07) 62%, rgba(30,28,25,0) 100%);
     }
     .ruled-input {
-      background-image: linear-gradient(to bottom, transparent calc(100% - 1px), rgba(228, 194, 185, 0.45) 100%);
+      background-image: linear-gradient(to bottom, transparent calc(100% - 1px), rgba(228, 194, 185, 0.42) 100%);
       background-size: 100% 100%;
     }
     .paper-style-dots {
@@ -107,38 +107,15 @@
       border-bottom: 1px solid rgba(222, 201, 194, 0.55);
       user-select: none;
     }
+    textarea {
+      overflow-y: hidden;
+      resize: none;
+      field-sizing: content;
+    }
     .matrix-cell:hover { outline: 1.5px solid #dd845f; outline-offset: -1px; z-index: 2; }
   </style>
 </head>
 <body class="desk-surface min-h-screen text-ink antialiased selection:bg-peach/30 selection:text-ink">
-  <!-- Client-Side Password Lock Screen -->
-  <div id="lockScreen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 desk-surface">
-    <div class="w-full max-w-sm rounded-2xl hardcover-frame p-7 sm:p-8 text-[#111111] shadow-2xl border border-[#111111]/15 space-y-5">
-      <div class="text-center space-y-2">
-        <div class="inline-block sticker-cutout text-[#111111] font-semibold rounded-sm -rotate-2 font-mono text-[10px] tracking-wider uppercase">di.capture</div>
-        <h2 id="lockTitle" class="font-display text-3xl font-medium tracking-tight text-[#111111]">Unlock Journal</h2>
-        <p id="lockSubtitle" class="text-xs text-[#111111]/75 leading-relaxed">Enter your password to open your editable template.</p>
-      </div>
-
-      <form id="lockForm" class="space-y-3">
-        <input id="lockPwInput" type="password" required minlength="4" placeholder="Enter password…"
-          class="w-full px-3.5 py-2.5 rounded-lg bg-white/90 border border-[#111111]/20 text-sm text-[#111111] placeholder:text-[#111111]/45 focus:outline-none focus:ring-2 focus:ring-[#063833]" />
-        <input id="lockPwConfirm" type="password" placeholder="Confirm password…"
-          class="hidden w-full px-3.5 py-2.5 rounded-lg bg-white/90 border border-[#111111]/20 text-sm text-[#111111] placeholder:text-[#111111]/45 focus:outline-none focus:ring-2 focus:ring-[#063833]" />
-        <div id="lockError" class="hidden text-xs font-mono text-[#7f1d1d] bg-white/80 rounded px-2.5 py-1.5"></div>
-        <button id="lockSubmitBtn" type="submit"
-          class="w-full py-2.5 rounded-lg bg-[#063833] text-[#f6ece8] text-xs font-medium tracking-wide hover:opacity-90 transition-opacity">
-          Unlock
-        </button>
-      </form>
-
-      <div class="flex items-center justify-between pt-2 border-t border-[#111111]/15 text-[10px] font-mono text-[#111111]/65">
-        <span>Verified via Access Code</span>
-        <button id="lockForgotBtn" type="button" class="underline hover:text-[#111111] hidden">Reset lock</button>
-      </div>
-    </div>
-  </div>
-
   <div id="app" class="flex flex-col min-h-screen">
     <!-- Top Header -->
     <header class="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-md">
@@ -156,7 +133,22 @@
         <nav id="mainNav" class="flex items-center gap-1 overflow-x-auto thin-scroll py-1" aria-label="Primary views"></nav>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="lockNowBtn" title="Lock journal" class="px-2.5 py-1 rounded-md border border-rule bg-paper text-[11px] font-mono text-ink hover:bg-paper-soft transition-colors">Lock</button>
+          <select id="globalMonthSel" title="Switch month (Dec 2026 – Dec 2027)" class="px-2 py-1 rounded-md border border-rule bg-paper-soft text-[11px] font-mono text-ink focus:outline-none focus:border-coral cursor-pointer">
+            <option value="2026-12">Dec 2026</option>
+            <option value="2027-01">Jan 2027</option>
+            <option value="2027-02">Feb 2027</option>
+            <option value="2027-03">Mar 2027</option>
+            <option value="2027-04">Apr 2027</option>
+            <option value="2027-05">May 2027</option>
+            <option value="2027-06">Jun 2027</option>
+            <option value="2027-07">Jul 2027</option>
+            <option value="2027-08">Aug 2027</option>
+            <option value="2027-09">Sep 2027</option>
+            <option value="2027-10">Oct 2027</option>
+            <option value="2027-11">Nov 2027</option>
+            <option value="2027-12">Dec 2027</option>
+          </select>
+          <button id="lockNowBtn" title="Lock journal" class="px-2.5 py-1 rounded-md border border-rule text-[11px] font-mono text-ink-muted hover:bg-paper-soft hover:text-ink transition-colors">Lock</button>
           <button id="soundReminderBtn" title="Production sound reminders" class="relative px-2.5 py-1 rounded-md border border-rule bg-paper text-[11px] font-mono text-ink hover:bg-paper-soft transition-colors">Chime <span id="dueBadgeCount" class="ml-1 px-1.5 py-0.2 rounded-full bg-coral text-paper text-[9px] tabular">0</span></button>
           <button id="driveSyncBtn" title="Export or import backup for Google Drive" class="px-2.5 py-1 rounded-md border border-rule bg-paper text-[11px] font-mono text-ink hover:bg-paper-soft transition-colors">Drive Save</button>
           <button id="editMenusBtn" title="Rename menus and titles" class="px-2.5 py-1 rounded-md border text-[11px] font-mono transition-colors"></button>
@@ -170,7 +162,7 @@
     <!-- Main Stage -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
       <div id="previewBanner" class="mb-4 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-lg border border-rule bg-paper/80 text-xs text-ink-muted">
-        <span><strong>Blank Editable Template Edition</strong> — every menu tab, pillar, title, card, and tracker row is ready for your own project. Use <strong>Edit Titles</strong> to rename tabs and <strong>Drive Save</strong> to export your copy.</span>
+        <span>Click any heading—or toggle <strong>Edit Titles</strong> in the top bar—to customize every menu tab and page title. Changes save automatically in your browser.</span>
         <button id="dismissBannerBtn" class="font-mono text-[11px] text-coral hover:underline shrink-0">Dismiss</button>
       </div>
       <div id="viewContainer"></div>
@@ -190,7 +182,7 @@
         <div class="grid grid-cols-2 gap-2.5 text-xs">
           <label class="flex items-center justify-between px-3 py-2 rounded-lg border border-rule bg-paper-soft/50 cursor-pointer">
             <span class="font-medium text-ink">Chime Active</span>
-            <input id="soundEnabledChk" type="checkbox" class="w-4 h-4 accent-[#063833]" />
+            <input id="soundEnabledChk" type="checkbox" class="w-4 h-4 accent-[#d2927b]" />
           </label>
           <label class="flex items-center justify-between px-3 py-2 rounded-lg border border-rule bg-paper-soft/50">
             <span class="font-mono text-[10px] text-ink-muted">Time</span>
@@ -228,8 +220,27 @@
           <button id="closeDriveModalBtn" class="text-slate hover:text-coral text-lg leading-none px-1">&times;</button>
         </div>
 
-        <p class="text-xs text-ink-muted leading-relaxed">
-          Live Google Drive OAuth sign-in can&rsquo;t run inside this standalone preview, so you can export a complete <code>.json</code> snapshot (journal pages, stickers, photos, habits, Content Hub, and custom titles) to drop into your Drive &mdash; or restore one anytime.
+        <div class="rounded-xl bg-paper-soft/80 border border-rule p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">Live Auto-Save</span>
+            <span id="driveSyncStatus" class="font-mono text-[10px] text-forest">Local auto-save on</span>
+          </div>
+          <label class="flex items-center justify-between gap-2 text-xs text-ink cursor-pointer">
+            <span>Automatically save to Google Drive after edits</span>
+            <input id="driveAutoSaveChk" type="checkbox" checked class="w-4 h-4 accent-[#d2927b]" />
+          </label>
+          <div class="flex flex-wrap gap-2 pt-0.5">
+            <button id="connectDriveBtn" type="button" class="flex-1 py-2 px-3 rounded-lg bg-forest text-paper text-xs font-medium hover:opacity-90 transition-opacity">
+              Connect Google Drive
+            </button>
+            <button id="driveLoadBtn" type="button" class="py-2 px-3 rounded-lg border border-rule bg-paper text-ink text-xs font-medium hover:bg-paper-soft transition-colors">
+              Pull Latest
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-ink-muted leading-relaxed">
+          Save or restore a full backup snapshot of your journal, stickers, habits, and content ideas anytime:
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
@@ -253,57 +264,215 @@
     <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 px-3.5 py-2 rounded-lg bg-ink text-paper text-xs font-mono shadow-lg"></div>
   </div>
 
+  
+  <!-- Client-Side Password Lock Screen -->
+  <div id="lockScreen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 desk-surface">
+    <div class="w-full max-w-sm rounded-2xl hardcover-frame p-7 sm:p-8 text-[#111111] shadow-2xl border border-[#111111]/15 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="inline-block sticker-cutout text-[#111111] font-semibold rounded-sm -rotate-2 font-mono text-[10px] tracking-wider uppercase">My Journal</div>
+        <h2 id="lockTitle" class="font-display text-3xl font-medium tracking-tight text-[#111111]">Unlock Journal</h2>
+        <p id="lockSubtitle" class="text-xs text-[#111111]/75 leading-relaxed">Enter your password to open your editable template.</p>
+      </div>
+
+      <form id="lockForm" class="space-y-3">
+        <input id="lockPwInput" type="password" required minlength="4" placeholder="Enter password…"
+          class="w-full px-3.5 py-2.5 rounded-lg bg-white/90 border border-[#111111]/20 text-sm text-[#111111] placeholder:text-[#111111]/45 focus:outline-none focus:ring-2 focus:ring-[#063833]" />
+        <input id="lockPwConfirm" type="password" placeholder="Confirm password…"
+          class="hidden w-full px-3.5 py-2.5 rounded-lg bg-white/90 border border-[#111111]/20 text-sm text-[#111111] placeholder:text-[#111111]/45 focus:outline-none focus:ring-2 focus:ring-[#063833]" />
+        <div id="lockError" class="hidden text-xs font-mono text-[#7f1d1d] bg-white/80 rounded px-2.5 py-1.5"></div>
+        <button id="lockSubmitBtn" type="submit"
+          class="w-full py-2.5 rounded-lg bg-[#063833] text-[#f6ece8] text-xs font-medium tracking-wide hover:opacity-90 transition-opacity">
+          Unlock
+        </button>
+      </form>
+
+      <div class="flex items-center justify-between pt-2 border-t border-[#111111]/15 text-[10px] font-mono text-[#111111]/65">
+        <span>Verified via Access Code</span>
+        <button id="lockForgotBtn" type="button" class="underline hover:text-[#111111] hidden">Reset lock</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
-      const STORAGE_KEY = 'dicapture_template_v3';
+      const STORAGE_KEY = 'zine_journal_buyer_v5';
+      const MONTHS_LIST = [
+        '2026-12','2027-01','2027-02','2027-03','2027-04','2027-05','2027-06',
+        '2027-07','2027-08','2027-09','2027-10','2027-11','2027-12'
+      ];
+      function getMonthMeta(ym) {
+        const safe = MONTHS_LIST.includes(ym) ? ym : '2026-12';
+        const [yStr, mStr] = safe.split('-');
+        const year = Number(yStr);
+        const month = Number(mStr) - 1;
+        const dt = new Date(year, month, 1);
+        return {
+          ym: safe,
+          year,
+          month,
+          label: dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+          monthName: dt.toLocaleDateString('en-US', { month: 'long' }),
+          short: dt.toLocaleDateString('en-US', { month: 'short' }),
+          days: new Date(year, month + 1, 0).getDate(),
+          firstWeekday: dt.getDay(),
+        };
+      }
+      function getActiveMonthMeta() {
+        return getMonthMeta(state.activeMonth || '2026-12');
+      }
+      function snapshotCurrentMonth() {
+        if (!state.monthSnapshots) state.monthSnapshots = {};
+        const ym = state.activeMonth || '2026-12';
+        state.monthSnapshots[ym] = {
+          entries: state.entries || {},
+          calendarMedia: state.calendarMedia || {},
+          moodMatrix: state.moodMatrix || {},
+          sleepMatrix: state.sleepMatrix || {},
+          dayPlans: state.dayPlans || {},
+          habitLogs: (state.habits || []).map(h => ({ id: h.id, log: h.log || h.days || {} })),
+        };
+      }
+      function switchActiveMonth(nextYm, targetDay) {
+        if (!MONTHS_LIST.includes(nextYm)) return;
+        snapshotCurrentMonth();
+        state.activeMonth = nextYm;
+        const snap = (state.monthSnapshots && state.monthSnapshots[nextYm]) || null;
+        if (snap) {
+          state.entries = snap.entries || {};
+          state.calendarMedia = snap.calendarMedia || {};
+          state.moodMatrix = snap.moodMatrix || {};
+          state.sleepMatrix = snap.sleepMatrix || {};
+          state.dayPlans = snap.dayPlans || {};
+          if (Array.isArray(state.habits) && Array.isArray(snap.habitLogs)) {
+            const byId = Object.fromEntries(snap.habitLogs.map(x => [x.id, x.log]));
+            state.habits.forEach(h => {
+              if (h.days) h.days = byId[h.id] || {};
+              else h.log = byId[h.id] || {};
+            });
+          }
+        } else {
+          state.entries = {};
+          state.calendarMedia = {};
+          state.moodMatrix = {};
+          state.sleepMatrix = {};
+          state.dayPlans = {};
+          if (Array.isArray(state.habits)) {
+            state.habits.forEach(h => {
+              if (h.days) h.days = {};
+              else h.log = {};
+            });
+          }
+        }
+        const meta = getMonthMeta(nextYm);
+        const d = targetDay ? Math.max(1, Math.min(meta.days, targetDay)) : Math.max(1, Math.min(meta.days, state.currentDay || 1));
+        state.currentDay = d;
+        state.selectedCalDay = d;
+        const selEl = document.getElementById('globalMonthSel');
+        if (selEl) selEl.value = nextYm;
+        saveState();
+        renderHeaderBrand();
+        render();
+        showToast(`Switched to ${meta.label}`);
+      }
+      function stepDayAcrossMonths(delta) {
+        const meta = getActiveMonthMeta();
+        let nextDay = (state.currentDay || 1) + delta;
+        if (nextDay < 1) {
+          const idx = MONTHS_LIST.indexOf(meta.ym);
+          if (idx > 0) {
+            const prevMeta = getMonthMeta(MONTHS_LIST[idx - 1]);
+            switchActiveMonth(prevMeta.ym, prevMeta.days);
+            return;
+          }
+          nextDay = 1;
+        } else if (nextDay > meta.days) {
+          const idx = MONTHS_LIST.indexOf(meta.ym);
+          if (idx >= 0 && idx < MONTHS_LIST.length - 1) {
+            switchActiveMonth(MONTHS_LIST[idx + 1], 1);
+            return;
+          }
+          nextDay = meta.days;
+        }
+        state.currentDay = nextDay;
+        state.selectedCalDay = nextDay;
+        saveState();
+        render();
+      }
       const REEL_IDEAS_SEED = [];
 
       const CSV_SEED = {"story30": [], "contentPlan": [], "summaryTotals": {"views": 0, "netFollowers": 0, "interactions": 0, "profileVisits": 0, "bioLinkTaps": 0}, "summaryDays": [], "trackerPosts": []};
 
 
-      const PILLAR_DEFS = [
-        { id: 'Art Made Accessible', job: 'Craft / Saves', color: '#748789', desc: 'Your tutorial, tips, process, or behind-the-scenes pillar.' },
-        { id: 'English as a Key', job: 'Discovery / Shares', color: '#D2927B', desc: 'Your signature series or shareable idea pillar.' },
-        { id: 'Raw Slice of Life', job: 'Story / Trust', color: '#063833', desc: 'Your personal diary, perspective, or behind-the-day pillar.' },
+      const DEFAULT_PILLAR_DEFS = [
+        { key: 'p1', name: 'Pillar 1', job: 'Story / Trust', color: '#063833', desc: 'Click to describe your first content pillar.' },
+        { key: 'p2', name: 'Pillar 2', job: 'Discovery / Shares', color: '#D2927B', desc: 'Click to describe your second content pillar.' },
+        { key: 'p3', name: 'Pillar 3', job: 'Craft / Saves', color: '#748789', desc: 'Click to describe your third content pillar.' },
       ];
+      function getPillarDefs() {
+        if (!Array.isArray(state.pillarDefs) || state.pillarDefs.length !== 3) {
+          state.pillarDefs = JSON.parse(JSON.stringify(DEFAULT_PILLAR_DEFS));
+        }
+        return state.pillarDefs;
+      }
       function mapToNewPillar(raw) {
-        const s = (raw || '').toLowerCase();
-        if (s.includes('made small') || s.includes('art')) return 'Art Made Accessible';
-        if (s.includes('passing') || s.includes('pages and people') || s.includes('english')) return 'English as a Key';
-        return 'Raw Slice of Life';
+        const defs = getPillarDefs();
+        const s = (raw || '').toLowerCase().trim();
+        if (s === 'p1' || s === 'p2' || s === 'p3') return s;
+        const hit = defs.find(d => d.name.toLowerCase().trim() === s);
+        if (hit) return hit.key;
+        if (s.includes('made small') || s.includes('art') || s.includes('pillar 3')) return 'p3';
+        if (s.includes('passing') || s.includes('english') || s.includes('pillar 2')) return 'p2';
+        return 'p1';
+      }
+      function getPillarName(raw) {
+        const k = mapToNewPillar(raw);
+        const d = getPillarDefs().find(x => x.key === k) || getPillarDefs()[0];
+        return d.name;
+      }
+      function getPillarColor(raw) {
+        const k = mapToNewPillar(raw);
+        const d = getPillarDefs().find(x => x.key === k) || getPillarDefs()[0];
+        return d.color;
       }
 
-      const VIEW_KEYS = ['flipbook', 'calendar', 'habits', 'hub', 'mood', 'sleep', 'tracker', 'postcard'];
+      const VIEW_KEYS = ['flipbook', 'planner', 'calendar', 'wellness', 'hub', 'tracker', 'weather', 'postcard'];
 
       const DEFAULT_NAV_TITLES = {
         flipbook: 'Flipbook',
+        planner: 'Day Plan',
         calendar: 'Calendar',
         studio: 'Studio',
+        wellness: 'Habits & Mood',
         habits: 'Habits',
         mood: 'Mood',
         sleep: 'Sleep',
         hub: 'Content Hub',
-        story30: '#30Hari',
+        story30: '30-Day',
         tracker: 'Tracker',
+        weather: 'Weather & Map',
         postcard: 'Postcard',
       };
 
       const DEFAULT_PAGE_TITLES = {
-        brandTitle: 'My Zine Journal',
-        brandSubtitle: 'Month Year · Template',
+        brandTitle: 'Zine Journal',
+        brandSubtitle: 'December 2026 · Preview',
+        planner: 'Day & Travel Planner',
         calendar: 'Monthly Calendar',
+        studio: 'Cover Collage & Sticker Studio',
+        wellness: 'Habits, Mood & Sleep',
         habits: 'Habit Tracker & Streaks',
-        hub: 'Content Hub — Template',
-        mission: '',
-        audience: '',
         mood: 'Mood Matrix',
         sleep: 'Sleep Matrix',
+        weather: 'Weather & Google Maps',
+        hub: 'Weekly Series — Content Calendar',
+        mission: '',
+        audience: '',
         story30: '30-Day Challenge',
         tracker: 'Content Tracker & Reach',
         postcard: 'Zine Postcard',
+        coverTitle: 'December — Collected Moments',
+        coverSubtitle: 'My Zine · Issue 01',
         flipbookRight: "Today's Log",
-        coverTitle: '',
-        coverSubtitle: '',
       };
 
       const BUILTIN_STICKERS = [
@@ -361,11 +530,11 @@
           26: [[8,'calm'],[9,'focused'],[10,'focused'],[11,'focused'],[12,'calm'],[13,'warm'],[14,'focused'],[15,'anxious'],[16,'calm'],[17,'tender'],[18,'warm'],[19,'calm'],[20,'calm'],[21,'tender']],
           27: [[8,'warm'],[9,'calm'],[10,'focused'],[11,'focused'],[12,'joy'],[13,'warm'],[14,'calm'],[15,'focused'],[16,'warm']],
         };
-        // Blank mood grid template
+        Object.keys(moodSampleDays).forEach(d => moodSampleDays[d].forEach(([h, id]) => { moodMatrix[`${d}-${h}`] = id; }));
 
         const sleepPattern = [[0,'deep'],[1,'deep'],[2,'deep'],[3,'light'],[4,'rem'],[5,'light'],[6,'rem'],[7,'light']];
         [22,23,24,25,26,27].forEach((d, idx) => {
-          if (false) sleepPattern.forEach(([h, id]) => {
+          sleepPattern.forEach(([h, id]) => {
             if (idx === 3 && h === 0) sleepMatrix[`${d}-${h}`] = 'restless';
             else sleepMatrix[`${d}-${h}`] = id;
           });
@@ -374,21 +543,41 @@
         });
 
         // Seed realistic December habit streaks ending Dec 27
-        const habitLogs = {};
+        const habitLogs = {
+          pages: { 18:true,19:true,20:true,21:true,22:true,23:true,24:true,25:true,26:true,27:true },
+          walk:  { 20:true,21:true,22:true,24:true,25:true,26:true },
+          water: { 15:true,16:true,17:true,18:true,19:true,20:true,21:true,22:true,23:true,24:true,25:true,26:true,27:true },
+          shoot: { 22:true,23:true,25:true,27:true },
+          read:  { 19:true,20:true,21:true,22:true,23:true,26:true },
+        };
 
         return {
           activeView: 'flipbook',
           editTitlesMode: false,
           soundReminder: { enabled: true, preset: 'bell', time: '17:00', lastFiredDate: '' },
           showCover: false,
-          flipSubMode: 'spread',
+          flipSubMode: 'studio',
+          activeMonth: '2026-12',
+          monthSnapshots: {},
           currentDay: 27,
           selectedCalDay: 27,
           collageBg: 'paper',
           selectedCollageId: null,
-          stickerMaker: { text: 'di.capture', shape: 'rounded', borderColor: '#ffffff', tilt: -6, bgColor: '#063833', textColor: '#fcf9f6', srcData: null },
-          vault: [],
-          collageItems: [],
+          stickerMaker: { text: 'My Journal', shape: 'rounded', borderColor: '#ffffff', tilt: -6, bgColor: '#063833', textColor: '#fcf9f6', srcData: null, emoji: '', emojiCat: 'Cozy' },
+          vault: [
+            { id: 'v1', kind: 'sticker', label: 'Coffee', value: '☕', tag: 'Daily' },
+            { id: 'v2', kind: 'sticker', label: 'Film Camera', value: '📷', tag: 'Craft' },
+            { id: 'v3', kind: 'sticker', label: 'Notebook', value: '📓', tag: 'Daily' },
+            { id: 'v4', kind: 'sticker', label: 'Cat', value: '🐈', tag: 'Slice of Life' },
+            { id: 'v5', kind: 'sticker', label: 'Sparkle', value: '✨', tag: 'Accent' },
+            { id: 'v6', kind: 'sticker', label: 'Stamp', value: '📮', tag: 'Post' },
+          ],
+          collageItems: [
+            { id: 'ci1', kind: 'sticker', label: 'Notebook', value: '📓', x: 18, y: 26, scale: 1.5, rotation: -8 },
+            { id: 'ci2', kind: 'sticker', label: 'Coffee', value: '☕', x: 76, y: 28, scale: 1.4, rotation: 9 },
+            { id: 'ci3', kind: 'sticker', label: 'Film Camera', value: '📷', x: 48, y: 66, scale: 1.6, rotation: -4 },
+            { id: 'ci4', kind: 'sticker', label: 'Cat', value: '🐈', x: 74, y: 70, scale: 1.35, rotation: 6 },
+          ],
           activeMoodBrush: 'warm',
           activeSleepBrush: 'deep',
           postcardTheme: 'paper',
@@ -398,19 +587,51 @@
           navTitles: { ...DEFAULT_NAV_TITLES },
           pageTitles: { ...DEFAULT_PAGE_TITLES },
           calendarMedia: {},
-          habits: [],
+          habits: [
+            { id: 'pages', label: 'Morning pages', color: '#063833' },
+            { id: 'walk', label: 'Sunlight / walk', color: '#D2927B' },
+            { id: 'water', label: 'Hydrate', color: '#748789' },
+            { id: 'shoot', label: 'Capture 1 frame', color: '#D69E33' },
+            { id: 'read', label: 'Read 10 mins', color: '#DD845F' },
+          ],
           habitLogs,
-          days: {},
+          days: {
+            27: {
+              headline: 'Slow afternoon editing & coffee',
+              intention: 'Keep the layout calm, ship small, leave space to breathe.',
+              aspirations: [
+                'Finish outlining 30-Day Challenge scripts for week 1',
+                'Capture window light hitting the desk before 5pm',
+                'Take a quiet walk without headphones'
+              ],
+              todos: [
+                { id: 't1', text: 'Add monthly calendar grid with stickers', done: true },
+                { id: 't2', text: 'Make every menu & title editable', done: true },
+                { id: 't3', text: 'Track daily habit streaks', done: false },
+                { id: 't4', text: 'Export a postcard snapshot of today', done: false },
+              ],
+              reflection: 'Starting small and imperfect still counts as building. The afternoon light made the messy desk look softer than usual.',
+            },
+            26: {
+              headline: 'Wrapping up the week gently',
+              intention: 'Close open loops without rushing.',
+              aspirations: ['Log views for Carousel & Trial Reel', 'Clean camera lens & charge spare battery', 'Sleep before midnight'],
+              todos: [
+                { id: 't26_1', text: 'Post Trial Reel (104 views first day)', done: true },
+                { id: 't26_2', text: 'Post Carousel (150 views)', done: true },
+                { id: 't26_3', text: 'Prep Jan 1 clip notes', done: false },
+              ],
+              reflection: 'Good reminder that reach fluctuates—stay focused on the story rhythm.',
+            }
+          },
           moodMatrix,
           sleepMatrix,
           hubSubTab: 'reels',
           reelIdeas: JSON.parse(JSON.stringify(REEL_IDEAS_SEED)),
+          contentIdeas: [],
+          ideaFilterStatus: 'All',
           hubPillarFilter: 'All',
-          pillars: [
-            { id: 'Raw Slice of Life', name: '', job: '', color: '#063833', desc: '' },
-            { id: 'English as a Key', name: '', job: '', color: '#D2927B', desc: '' },
-            { id: 'Art Made Accessible', name: '', job: '', color: '#748789', desc: '' },
-          ],
+          pillarDefs: JSON.parse(JSON.stringify(DEFAULT_PILLAR_DEFS)),
           reminderFilter: 'all',
           contentPlan: JSON.parse(JSON.stringify(CSV_SEED.contentPlan)),
           summaryTotals: JSON.parse(JSON.stringify(CSV_SEED.summaryTotals)),
@@ -437,8 +658,10 @@
         return buildInitialState();
       }
 
+      let driveSaveTimer = null;
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (typeof scheduleDriveAutoSave === 'function') scheduleDriveAutoSave();
       }
 
       let state = loadState();
@@ -467,7 +690,8 @@
       }
 
       function getWeekdayLabel(day) {
-        return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(2026, 11, day).getDay()];
+        const meta = getActiveMonthMeta();
+        return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(meta.year, meta.month, day).getDay()];
       }
 
       function countMatrixForDay(matrix, day) {
@@ -501,19 +725,52 @@
         return { current, best, total, rate };
       }
 
+      function autoGrowTextarea(el) {
+        if (!el || el.tagName !== 'TEXTAREA') return;
+        el.style.overflowY = 'hidden';
+        el.style.height = 'auto';
+        const h = el.scrollHeight;
+        if (h > 0) el.style.height = h + 'px';
+      }
+      function autoGrowAllTextareas(root) {
+        (root || document).querySelectorAll('textarea').forEach(autoGrowTextarea);
+      }
+      document.addEventListener('input', e => {
+        if (e.target && e.target.tagName === 'TEXTAREA') autoGrowTextarea(e.target);
+      });
+      const _taObserver = new MutationObserver(() => {
+        requestAnimationFrame(() => autoGrowAllTextareas(document.getElementById('viewContainer') || document));
+      });
+      window.addEventListener('DOMContentLoaded', () => {
+        const stage = document.getElementById('viewContainer');
+        if (stage) _taObserver.observe(stage, { childList: true, subtree: true });
+        autoGrowAllTextareas(document);
+      });
+      setTimeout(() => {
+        const stage = document.getElementById('viewContainer');
+        if (stage) _taObserver.observe(stage, { childList: true, subtree: true });
+        autoGrowAllTextareas(document);
+      }, 150);
+
       // Reusable inline editable heading
       function editableHeadingHtml(key, className) {
-        const val = state.pageTitles[key] || DEFAULT_PAGE_TITLES[key] || '';
+        const val = state.pageTitles[key] !== undefined ? state.pageTitles[key] : (DEFAULT_PAGE_TITLES[key] || '');
         return `<input type="text" data-page-title="${key}" value="${escapeHtml(val)}" aria-label="Edit title"
-          class="editable-inline bg-transparent focus:bg-paper focus:outline-none focus:ring-1 focus:ring-coral/60 px-1 -mx-1 w-full max-w-md ${className}" />`;
+          class="editable-inline bg-transparent focus:bg-paper focus:outline-none focus:ring-1 focus:ring-coral/60 px-1 -mx-1 w-full max-w-2xl ${className}" />`;
       }
 
       function bindPageTitleInputs(root) {
+        if (!root) return;
         root.querySelectorAll('[data-page-title]').forEach(inp => {
+          if (inp.dataset.ptBound === '1') return;
+          inp.dataset.ptBound = '1';
           inp.addEventListener('input', e => {
-            state.pageTitles[e.target.dataset.pageTitle] = e.target.value;
+            const key = e.target.dataset.pageTitle;
+            state.pageTitles[key] = e.target.value;
             saveState();
-            renderHeaderBrand();
+            if (!state.editTitlesMode && (key === 'brandTitle' || key === 'brandSubtitle')) {
+              renderHeaderBrand();
+            }
           });
         });
       }
@@ -527,12 +784,20 @@
           bindPageTitleInputs(document.querySelector('header'));
         } else {
           titleSlot.textContent = state.pageTitles.brandTitle;
-          subSlot.textContent = state.pageTitles.brandSubtitle;
+          subSlot.textContent = `${getActiveMonthMeta().label} · Journal`;
         }
       }
 
       function updateNav() {
         renderHeaderBrand();
+        const gSel = document.getElementById('globalMonthSel');
+        if (gSel) {
+          gSel.value = state.activeMonth || '2026-12';
+          if (gSel.dataset.bound !== '1') {
+            gSel.dataset.bound = '1';
+            gSel.addEventListener('change', e => switchActiveMonth(e.target.value, 1));
+          }
+        }
         const nav = document.getElementById('mainNav');
         const editBtn = document.getElementById('editMenusBtn');
         if (editBtn) {
@@ -579,14 +844,20 @@
         const container = document.getElementById('viewContainer');
         if (!container) return;
         if (state.activeView === 'flipbook') renderFlipbook(container);
+        else if (state.activeView === 'planner') renderPlanner(container);
         else if (state.activeView === 'calendar') renderCalendar(container);
         else if (state.activeView === 'studio') renderStudio(container);
-        else if (state.activeView === 'habits') renderHabits(container);
+        else if (state.activeView === 'wellness' || state.activeView === 'habits' || state.activeView === 'mood' || state.activeView === 'sleep') {
+          if (state.activeView !== 'wellness') {
+            state.wellnessSub = state.activeView;
+            state.activeView = 'wellness';
+          }
+          renderWellness(container);
+        }
         else if (state.activeView === 'hub') renderHub(container);
-        else if (state.activeView === 'mood') renderMatrix(container, 'mood');
-        else if (state.activeView === 'sleep') renderMatrix(container, 'sleep');
         else if (state.activeView === 'story30') renderStory30(container);
         else if (state.activeView === 'tracker') renderTracker(container);
+        else if (state.activeView === 'weather') renderWeather(container);
         else if (state.activeView === 'postcard') renderPostcard(container);
         bindPageTitleInputs(container);
       }
@@ -609,7 +880,7 @@
               </div>
               <div class="flex items-center rounded-md border border-rule bg-paper overflow-hidden">
                 <button id="prevDayBtn" class="px-2.5 py-1.5 text-xs hover:bg-paper-soft border-r border-rule">&larr;</button>
-                <span class="px-3 py-1.5 font-mono text-xs tabular text-ink">Dec ${String(day).padStart(2, '0')} · ${getWeekdayLabel(day).slice(0,3)}</span>
+                <span class="px-3 py-1.5 font-mono text-xs tabular text-ink">${getActiveMonthMeta().short} ${String(day).padStart(2, '0')} · ${getWeekdayLabel(day).slice(0,3)}</span>
                 <button id="nextDayBtn" class="px-2.5 py-1.5 text-xs hover:bg-paper-soft border-l border-rule">&rarr;</button>
               </div>
             </div>
@@ -625,26 +896,26 @@
           document.getElementById('flipSpreadBtn').addEventListener('click', () => { state.flipSubMode = 'spread'; state.showCover = false; saveState(); render(); });
           document.getElementById('flipStudioBtn').addEventListener('click', () => { state.flipSubMode = 'studio'; state.showCover = false; saveState(); render(); });
           document.getElementById('toggleCoverBtn').addEventListener('click', () => { state.flipSubMode = 'cover'; state.showCover = true; saveState(); render(); });
-          document.getElementById('prevDayBtn').addEventListener('click', () => { state.currentDay = Math.max(1, day - 1); saveState(); render(); });
-          document.getElementById('nextDayBtn').addEventListener('click', () => { state.currentDay = Math.min(31, day + 1); saveState(); render(); });
+          document.getElementById('prevDayBtn').addEventListener('click', () => stepDayAcrossMonths(-1));
+          document.getElementById('nextDayBtn').addEventListener('click', () => stepDayAcrossMonths(1));
           renderStudio(document.getElementById('embeddedStudioSlot'));
           return;
         }
         if (state.showCover || state.flipSubMode === 'cover') {
           container.innerHTML = navBar + `
-            <div class="max-w-lg mx-auto my-6 hardcover-frame rounded-2xl p-8 sm:p-10 text-[#111111] relative overflow-hidden animate-spread border border-[#111111]/15">
-              <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-[#111111]/75">
-                <span>Issue 01 · Template</span>
-                <span>Editable Edition</span>
+            <div class="max-w-lg mx-auto my-6 hardcover-frame rounded-2xl p-8 sm:p-10 text-[#063833] relative overflow-hidden animate-spread border border-[#063833]/15">
+              <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-[#063833]/75">
+                <span>Issue ${String(getActiveMonthMeta().month + 1).padStart(2, '0')} · ${getActiveMonthMeta().year}</span>
+                <span>Archival Edition</span>
               </div>
               <div class="my-16 text-center">
-                <div class="inline-block sticker-cutout text-[#111111] font-semibold rounded-sm -rotate-2 mb-5 font-mono text-[11px] tracking-wider uppercase">di.capture</div>
-                <h1 class="font-display text-4xl sm:text-5xl font-medium tracking-tight text-[#111111] leading-tight">my pages</h1>
-                <p class="mt-4 text-sm text-[#111111]/80 max-w-xs mx-auto leading-relaxed">A calm indie-zine flipbook journal with daily lists, calendar stickers, habit streaks, and mood &amp; sleep trackers.</p>
+                <div class="inline-block bg-[#111111] text-[#fcf9f6] px-3 py-1 shadow-md rounded-sm -rotate-2 mb-5 font-mono text-[11px] tracking-wider uppercase">My Journal</div>
+                <h1 class="font-display text-4xl sm:text-5xl font-medium tracking-tight text-[#063833] leading-tight">my pages</h1>
+                <p class="mt-4 text-sm text-[#063833]/80 max-w-xs mx-auto leading-relaxed">A calm indie-zine flipbook journal with daily lists, calendar stickers, habit streaks, and mood &amp; sleep trackers.</p>
               </div>
-              <div class="flex items-center justify-between pt-6 border-t border-[#111111]/15">
-                <span class="font-mono text-[11px] text-[#111111]/70">Your journal template</span>
-                <button id="openFromCoverBtn" class="px-4 py-2 rounded-full bg-[#063833] text-[#f6ece8] font-medium text-xs hover:opacity-90 transition-opacity">Open Day ${day} &rarr;</button>
+              <div class="flex items-center justify-between pt-6 border-t border-[#063833]/15">
+                <span class="font-mono text-[11px] text-[#063833]/75">@yourhandle</span>
+                <button id="openFromCoverBtn" class="px-4 py-2 rounded-full bg-[#063833] text-[#fcf9f6] font-medium text-xs hover:opacity-90 transition-opacity">Open Day ${day} &rarr;</button>
               </div>
             </div>
           `;
@@ -652,8 +923,8 @@
           document.getElementById('flipStudioBtn').addEventListener('click', () => { state.flipSubMode = 'studio'; state.showCover = false; saveState(); render(); });
           document.getElementById('toggleCoverBtn').addEventListener('click', () => { state.flipSubMode = 'spread'; state.showCover = false; saveState(); render(); });
           document.getElementById('openFromCoverBtn').addEventListener('click', () => { state.flipSubMode = 'spread'; state.showCover = false; saveState(); render(); });
-          document.getElementById('prevDayBtn').addEventListener('click', () => { state.showCover = false; state.currentDay = Math.max(1, day - 1); saveState(); render(); });
-          document.getElementById('nextDayBtn').addEventListener('click', () => { state.showCover = false; state.currentDay = Math.min(31, day + 1); saveState(); render(); });
+          document.getElementById('prevDayBtn').addEventListener('click', () => { state.showCover = false; stepDayAcrossMonths(-1); });
+          document.getElementById('nextDayBtn').addEventListener('click', () => { state.showCover = false; stepDayAcrossMonths(1); });
           return;
         }
 
@@ -669,7 +940,7 @@
 
         const todosHtml = entry.todos.map(t => `
           <div class="flex items-center gap-2.5 py-1.5 border-b border-blush/70 group">
-            <input type="checkbox" data-todo-toggle="${t.id}" ${t.done ? 'checked' : ''} class="w-4 h-4 accent-[#063833] cursor-pointer rounded shrink-0" />
+            <input type="checkbox" data-todo-toggle="${t.id}" ${t.done ? 'checked' : ''} class="w-4 h-4 accent-[#d2927b] cursor-pointer rounded shrink-0" />
             <span class="flex-1 text-sm ${t.done ? 'line-through text-slate' : 'text-ink'}">${escapeHtml(t.text)}</span>
             <button data-todo-del="${t.id}" class="text-slate hover:text-coral text-xs px-1.5 opacity-60 group-hover:opacity-100">&times;</button>
           </div>
@@ -683,8 +954,8 @@
               <section class="paper-surface book-spine-left p-5 sm:p-8 flex flex-col gap-5 border-b lg:border-b-0 lg:border-r border-rule">
                 <div class="flex items-baseline justify-between gap-2 border-b border-rule pb-3">
                   <div>
-                    <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">${getWeekdayLabel(day)} · Issue 12</div>
-                    <h2 class="font-display text-2xl sm:text-3xl font-medium text-ink tabular mt-0.5">December ${day}</h2>
+                    <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">${getWeekdayLabel(day)} · Issue ${String(getActiveMonthMeta().month + 1).padStart(2, '0')}</div>
+                    <h2 class="font-display text-2xl sm:text-3xl font-medium text-ink tabular mt-0.5">${getActiveMonthMeta().monthName} ${day}</h2>
                   </div>
                   <div class="font-mono text-[11px] text-peach px-2 py-0.5 rounded bg-paper-soft border border-blush">Page ${day}L</div>
                 </div>
@@ -762,8 +1033,8 @@
         document.getElementById('flipSpreadBtn').addEventListener('click', () => { state.flipSubMode = 'spread'; state.showCover = false; saveState(); render(); });
         document.getElementById('flipStudioBtn').addEventListener('click', () => { state.flipSubMode = 'studio'; state.showCover = false; saveState(); render(); });
         document.getElementById('toggleCoverBtn').addEventListener('click', () => { state.flipSubMode = 'cover'; state.showCover = true; saveState(); render(); });
-        document.getElementById('prevDayBtn').addEventListener('click', () => { state.currentDay = Math.max(1, day - 1); saveState(); render(); });
-        document.getElementById('nextDayBtn').addEventListener('click', () => { state.currentDay = Math.min(31, day + 1); saveState(); render(); });
+        document.getElementById('prevDayBtn').addEventListener('click', () => stepDayAcrossMonths(-1));
+        document.getElementById('nextDayBtn').addEventListener('click', () => stepDayAcrossMonths(1));
         document.getElementById('goPostcardBtn').addEventListener('click', () => { state.activeView = 'postcard'; saveState(); render(); });
         document.getElementById('goHabitsBtn').addEventListener('click', () => { state.activeView = 'habits'; saveState(); render(); });
 
@@ -815,12 +1086,12 @@
 
       // ===================== 2. MONTHLY CALENDAR GRID (WITH PHOTOS & STICKERS) =====================
       function renderCalendar(container) {
-        const sel = state.selectedCalDay || 27;
-        // Dec 1, 2026 is a Tuesday (day index 2)
-        const firstWeekday = new Date(2026, 11, 1).getDay();
+        const meta = getActiveMonthMeta();
+        const sel = Math.max(1, Math.min(meta.days, state.selectedCalDay || 1));
+        const firstWeekday = meta.firstWeekday;
         const leading = Array.from({ length: firstWeekday }, () => `<div class="min-h-[96px] sm:min-h-[112px] bg-desk/70 border-r border-b border-rule/50"></div>`).join('');
 
-        const cellsHtml = Array.from({ length: 31 }, (_, i) => {
+        const cellsHtml = Array.from({ length: meta.days }, (_, i) => {
           const d = i + 1;
           const items = state.calendarMedia[d] || [];
           const isSel = d === sel;
@@ -846,7 +1117,7 @@
         }).join('');
 
         const stickersHtml = BUILTIN_STICKERS.map(s => `
-          <button data-stamp="${s.value}" data-stamp-label="${s.label}" title="Stamp ${s.label} on Dec ${sel}"
+          <button data-stamp="${s.value}" data-stamp-label="${s.label}" title="Stamp ${s.label} on ${meta.short} ${sel}"
             class="stamp-btn px-2.5 py-1 rounded-md border border-blush bg-paper-soft/70 hover:bg-paper hover:border-coral text-base transition-transform hover:scale-105">
             ${s.value}
           </button>
@@ -856,19 +1127,19 @@
           <div class="animate-spread space-y-4">
             <div class="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">December 2026 · Photos &amp; Stickers</div>
+                <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">${meta.label} · Photos &amp; Stickers</div>
                 ${editableHeadingHtml('calendar', 'font-display text-2xl sm:text-3xl font-medium text-ink')}
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-3 py-1.5 rounded-full bg-paper-soft border border-blush font-mono text-xs text-ink">Selected: Dec ${sel}</span>
+                <span class="px-3 py-1.5 rounded-full bg-paper-soft border border-blush font-mono text-xs text-ink">Selected: ${meta.short} ${sel}</span>
                 <input id="calPhotoInput" type="file" accept="image/*" class="hidden" />
-                <button id="calUploadBtn" class="px-3.5 py-1.5 rounded-md bg-ink text-paper text-xs font-medium hover:bg-ink/90">Add Photo to Dec ${sel}</button>
+                <button id="calUploadBtn" class="px-3.5 py-1.5 rounded-md bg-ink text-paper text-xs font-medium hover:bg-ink/90">Add Photo to ${meta.short} ${sel}</button>
                 <button id="calOpenPageBtn" class="px-3 py-1.5 rounded-md border border-rule bg-paper text-xs font-mono text-ink hover:bg-paper-soft">Open Page &rarr;</button>
               </div>
             </div>
 
             <div class="p-3 rounded-xl bg-paper border border-rule flex flex-wrap items-center gap-1.5">
-              <span class="font-mono text-[10px] uppercase tracking-wider text-ink-muted mr-2">Stamp sticker on Dec ${sel}:</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-ink-muted mr-2">Stamp sticker on ${meta.short} ${sel}:</span>
               ${stickersHtml}
             </div>
 
@@ -902,7 +1173,7 @@
               rotation: Math.round((Math.random() - 0.5) * 14)
             });
             saveState();
-            showToast(`Added ${btn.dataset.stampLabel} to Dec ${d}`);
+            showToast(`Added ${btn.dataset.stampLabel} to ${getActiveMonthMeta().short} ${d}`);
             renderCalendar(container);
             bindPageTitleInputs(container);
           });
@@ -936,7 +1207,7 @@
               rotation: Math.round((Math.random() - 0.5) * 8)
             });
             saveState();
-            showToast(`Photo added to Dec ${d}`);
+            showToast(`Photo added to ${getActiveMonthMeta().short} ${d}`);
             renderCalendar(container);
             bindPageTitleInputs(container);
           };
@@ -958,8 +1229,8 @@
         const bgClasses = {
           paper: 'paper-surface text-ink border-rule',
           dots: 'paper-style-dots text-ink border-rule',
-          forest: 'hardcover-frame text-paper border-blush/20',
-          linen: 'bg-gradient-to-br from-[#f6ece8] via-[#ede1da] to-[#e4c2b9] text-ink border-rule-strong',
+          forest: 'hardcover-frame text-[#063833] border-[#063833]/15',
+          linen: 'bg-gradient-to-br from-[#f6ece8] via-[#ede1da] to-[#e4c2b9] text-[#063833] border-[#063833]/15',
         };
         const boardCls = bgClasses[state.collageBg] || bgClasses.paper;
         const sm = state.stickerMaker;
@@ -973,7 +1244,7 @@
               ? `<img src="${item.value}" alt="${escapeHtml(item.label)}" draggable="false" class="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-md pointer-events-none" />`
               : `<span class="sticker-cutout rounded-md text-3xl sm:text-4xl leading-none select-none pointer-events-none">${item.value}</span>`;
           return `
-            <div data-collage-id="${item.id}" class="collage-item absolute cursor-move select-none ${isSel ? 'ring-2 ring-coral ring-offset-2 rounded-md z-20' : 'z-10'}"
+            <div data-collage-id="${item.id}" class="collage-item absolute cursor-move select-none touch-none ${isSel ? 'ring-2 ring-coral ring-offset-2 rounded-md z-20' : 'z-10'}"
               style="left:${item.x}%; top:${item.y}%; transform:translate(-50%,-50%) scale(${item.scale || 1}) rotate(${item.rotation || 0}deg);">
               ${inner}
             </div>
@@ -1000,7 +1271,7 @@
         container.innerHTML = `
           <div class="animate-spread space-y-6">
             <div class="flex flex-wrap items-end justify-between gap-3">
-              <div>
+              <div class="flex-1 min-w-[260px]">
                 <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">Photos of the Day · Die-Cut Stickers · Zine Cover</div>
                 ${editableHeadingHtml('studio', 'font-display text-2xl sm:text-3xl font-medium text-ink')}
               </div>
@@ -1017,8 +1288,8 @@
               <div class="lg:col-span-8 space-y-3">
                 <div id="collageBoard" class="relative w-full aspect-[16/10] rounded-2xl border overflow-hidden shadow-lg ${boardCls}">
                   <div class="absolute top-4 left-5 right-5 flex flex-col gap-0.5 pointer-events-auto z-0">
-                    <input data-page-title="coverSubtitle" value="${escapeHtml(state.pageTitles.coverSubtitle || 'di.capture · Issue 12')}" class="bg-transparent font-mono text-[10px] uppercase tracking-[0.2em] opacity-75 focus:outline-none w-full" />
-                    <input data-page-title="coverTitle" value="${escapeHtml(state.pageTitles.coverTitle || 'December — Collected Moments')}" class="bg-transparent font-display text-xl sm:text-2xl font-medium focus:outline-none w-full" />
+                    <input data-page-title="coverSubtitle" value="${escapeHtml(state.pageTitles.coverSubtitle !== undefined ? state.pageTitles.coverSubtitle : 'My Zine · Issue 01')}" placeholder="Add cover subtitle..." class="bg-transparent text-inherit font-mono text-[10px] uppercase tracking-[0.2em] opacity-75 focus:opacity-100 focus:outline-none w-full" />
+                    <input data-page-title="coverTitle" value="${escapeHtml(state.pageTitles.coverTitle !== undefined ? state.pageTitles.coverTitle : 'December — Collected Moments')}" placeholder="Add cover title..." class="bg-transparent text-inherit font-display text-xl sm:text-2xl font-medium focus:outline-none w-full" />
                   </div>
                   ${collageHtml}
                   ${state.collageItems.length === 0 ? '<div class="absolute inset-0 flex items-center justify-center font-mono text-xs opacity-60 pointer-events-none">Click "+ Board" on any photo or sticker below to build your cover</div>' : ''}
@@ -1028,7 +1299,7 @@
                   <div class="p-3 rounded-xl bg-paper border border-coral/50 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
                     <span class="text-ink">Selected: <strong>${escapeHtml(selItem.label)}</strong></span>
                     <div class="flex flex-wrap items-center gap-3">
-                      <label class="flex items-center gap-1.5">Size <input id="selScaleInp" type="range" min="0.5" max="2.2" step="0.1" value="${selItem.scale || 1}" class="w-20 accent-[#063833]" /></label>
+                      <label class="flex items-center gap-1.5">Size <input id="selScaleInp" type="range" min="0.5" max="2.2" step="0.1" value="${selItem.scale || 1}" class="w-20 accent-[#d2927b]" /></label>
                       <label class="flex items-center gap-1.5">Tilt <input id="selRotInp" type="range" min="-30" max="30" step="1" value="${selItem.rotation || 0}" class="w-20 accent-[#dd845f]" /></label>
                       <button id="selDelBtn" class="px-2.5 py-1 rounded bg-coral text-paper text-[11px]">Remove</button>
                     </div>
@@ -1048,18 +1319,41 @@
                 </div>
 
                 <div class="space-y-2 text-xs">
-                  <div class="flex gap-2">
+                  <div class="grid grid-cols-3 gap-1.5">
                     <input id="smPhotoInput" type="file" accept="image/*" class="hidden" />
-                    <button id="smUploadBtn" class="flex-1 py-1.5 rounded-md border border-rule bg-paper-soft font-mono text-[11px] text-ink hover:border-coral">Upload Photo</button>
-                    <button id="smClearPhotoBtn" class="px-2.5 py-1.5 rounded-md border border-rule bg-paper font-mono text-[11px] text-ink-muted hover:text-ink">Text Mode</button>
+                    <button id="smUploadBtn" class="py-1.5 rounded-md border border-rule bg-paper-soft font-mono text-[10.5px] text-ink hover:border-coral">Photo</button>
+                    <button id="smEmojiModeBtn" class="py-1.5 rounded-md border font-mono text-[10.5px] ${sm.emoji ? 'bg-ink text-paper border-ink' : 'border-rule bg-paper text-ink-muted hover:text-ink'}">😊 Emoji</button>
+                    <button id="smClearPhotoBtn" class="py-1.5 rounded-md border border-rule bg-paper font-mono text-[10.5px] text-ink-muted hover:text-ink">Text</button>
                   </div>
-                  <input id="smTextInp" type="text" value="${escapeHtml(sm.text)}" placeholder="Stamp text (e.g. DEC 27)" class="w-full px-3 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs" />
+
+                  <!-- Apple Emoji Picker -->
+                  <div class="p-2.5 rounded-xl border border-blush/80 bg-paper-soft/40 space-y-2">
+                    <div class="flex items-center gap-2">
+                      <input id="smEmojiInp" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                        value="${escapeHtml(sm.emoji || '')}" placeholder="Type emoji" aria-label="Apple Emoji input"
+                        class="w-24 h-10 px-2 text-center text-xl rounded-lg border border-rule bg-paper focus:border-coral focus:ring-2 focus:ring-coral/30 focus:outline-none shrink-0"
+                        style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;" />
+                      <div class="flex-1 text-[10px] font-mono text-ink-muted leading-tight">
+                        Tap the box &amp; press your 😊 emoji key (or tap one below):
+                      </div>
+                      <button type="button" id="smEmojiClearBtn" title="Clear emoji" class="text-slate hover:text-coral text-base px-1.5 leading-none ${sm.emoji ? '' : 'hidden'}">&times;</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                      ${['Cozy','Filming','Books','Posting','Jakarta','Food','Wellness','Nature','Mood','Life'].map(cat => `
+                        <button type="button" data-emoji-cat="${cat}" class="px-2 py-0.5 rounded-full text-[9.5px] font-mono border ${(sm.emojiCat || 'Cozy') === cat ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink-muted border-rule hover:border-coral'}">${cat}</button>
+                      `).join('')}
+                    </div>
+                    <div id="smEmojiGrid" class="grid grid-cols-7 gap-1 text-lg text-center max-h-36 overflow-y-auto pr-1" style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;"></div>
+                  </div>
+
+                  <input id="smTextInp" type="text" value="${escapeHtml(sm.text)}" placeholder="Stamp text or Polaroid caption (optional)" class="w-full px-3 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs" />
                   <div class="grid grid-cols-2 gap-2">
                     <select id="smShapeSel" class="px-2.5 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs">
                       <option value="rounded" ${sm.shape==='rounded'?'selected':''}>Rounded Square</option>
                       <option value="circle" ${sm.shape==='circle'?'selected':''}>Circle Stamp</option>
                       <option value="polaroid" ${sm.shape==='polaroid'?'selected':''}>Polaroid</option>
                       <option value="tape" ${sm.shape==='tape'?'selected':''}>Tape Label</option>
+                      <option value="diecut" ${sm.shape==='diecut'?'selected':''}>Die-Cut Cutout</option>
                     </select>
                     <input id="smBorderCol" type="color" value="${sm.borderColor}" title="Die-cut border color" class="w-full h-8 rounded border border-rule cursor-pointer" />
                   </div>
@@ -1105,6 +1399,29 @@
             ctx.shadowOffsetY = 4;
             ctx.fillStyle = sm.borderColor || '#ffffff';
 
+            const emojiFont = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+            const em = (sm.emoji || '').trim();
+
+            if (sm.shape === 'diecut' && (em || !img)) {
+              ctx.shadowColor = 'rgba(6,56,51,0.22)';
+              ctx.shadowBlur = 10;
+              ctx.shadowOffsetY = 3;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.font = em ? `92px ${emojiFont}` : '600 22px Fraunces, Georgia, serif';
+              const glyph = em || (sm.text || 'My Journal').slice(0, 12);
+              // Thick die-cut sticker border halo
+              ctx.lineWidth = 14;
+              ctx.lineJoin = 'round';
+              ctx.strokeStyle = sm.borderColor || '#ffffff';
+              ctx.strokeText(glyph, 0, 2);
+              ctx.shadowColor = 'transparent';
+              ctx.fillStyle = '#063833';
+              ctx.fillText(glyph, 0, 2);
+              ctx.restore();
+              return;
+            }
+
             if (sm.shape === 'circle') {
               ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.fill();
               ctx.shadowColor = 'transparent';
@@ -1115,12 +1432,19 @@
             } else if (sm.shape === 'polaroid') {
               ctx.fillRect(-60, -68, 120, 138);
               ctx.shadowColor = 'transparent';
-              ctx.fillStyle = '#063833';
+              ctx.fillStyle = em && !img ? '#fcf9f6' : '#063833';
               if (img) ctx.drawImage(img, -52, -60, 104, 96);
               else ctx.fillRect(-52, -60, 104, 96);
+              if (!img && em) {
+                ctx.font = `58px ${emojiFont}`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(em, 0, -10);
+              }
               ctx.fillStyle = '#063833';
               ctx.font = 'italic 12px Fraunces, Georgia, serif';
               ctx.textAlign = 'center';
+              ctx.textBaseline = 'alphabetic';
               ctx.fillText((sm.text || '').slice(0, 16), 0, 56);
               ctx.restore();
               return;
@@ -1129,10 +1453,11 @@
               ctx.fillRect(-74, -24, 148, 48);
               ctx.shadowColor = 'transparent';
               ctx.fillStyle = '#063833';
-              ctx.font = '500 16px "IBM Plex Mono", monospace';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
-              ctx.fillText((sm.text || 'stamp').slice(0, 14), 0, 0);
+              const label = em ? `${em} ${(sm.text || '').slice(0, 10)}`.trim() : (sm.text || 'stamp').slice(0, 14);
+              ctx.font = em ? `500 18px "IBM Plex Mono", ${emojiFont}` : '500 16px "IBM Plex Mono", monospace';
+              ctx.fillText(label, 0, 0);
               ctx.restore();
               return;
             } else {
@@ -1144,16 +1469,21 @@
               ctx.shadowColor = 'transparent';
               ctx.save(); ctx.beginPath(); ctx.roundRect(-55, -55, 110, 110, r - 6); ctx.clip();
               if (img) ctx.drawImage(img, -55, -55, 110, 110);
-              else { ctx.fillStyle = '#063833'; ctx.fillRect(-55,-55,110,110); }
+              else { ctx.fillStyle = em ? '#fcf9f6' : '#063833'; ctx.fillRect(-55,-55,110,110); }
               ctx.restore();
             }
 
             if (!img) {
-              ctx.fillStyle = '#fcf9f6';
-              ctx.font = '600 16px Fraunces, Georgia, serif';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
-              ctx.fillText((sm.text || 'di.capture').slice(0, 14), 0, 0);
+              if (em) {
+                ctx.font = `68px ${emojiFont}`;
+                ctx.fillText(em, 0, 3);
+              } else {
+                ctx.fillStyle = '#fcf9f6';
+                ctx.font = '600 16px Fraunces, Georgia, serif';
+                ctx.fillText((sm.text || 'My Journal').slice(0, 14), 0, 0);
+              }
             }
             ctx.restore();
           };
@@ -1176,37 +1506,44 @@
           state.collageItems = []; state.selectedCollageId = null; saveState(); renderStudio(container); bindPageTitleInputs(container);
         });
 
-        // Dragging on collage board
+        // Dragging on collage board (mouse, touch & Apple Pencil via Pointer Events)
         const board = document.getElementById('collageBoard');
         let dragState = null;
         container.querySelectorAll('.collage-item').forEach(el => {
-          el.addEventListener('mousedown', e => {
+          el.style.touchAction = 'none';
+          el.addEventListener('pointerdown', e => {
             e.stopPropagation();
+            e.preventDefault();
             const id = el.dataset.collageId;
             state.selectedCollageId = id;
             const item = state.collageItems.find(x => x.id === id);
             if (!item || !board) return;
             const rect = board.getBoundingClientRect();
-            dragState = { item, rect, startX: e.clientX, startY: e.clientY, origX: item.x, origY: item.y, moved: false };
+            dragState = { id, item, el, rect, startX: e.clientX, startY: e.clientY, origX: item.x, origY: item.y, pointerId: e.pointerId };
+            try { el.setPointerCapture(e.pointerId); } catch (_) {}
+            el.classList.add('z-30');
           });
-        });
-        window.addEventListener('mousemove', e => {
-          if (!dragState) return;
-          const dx = ((e.clientX - dragState.startX) / dragState.rect.width) * 100;
-          const dy = ((e.clientY - dragState.startY) / dragState.rect.height) * 100;
-          dragState.item.x = Math.max(8, Math.min(92, dragState.origX + dx));
-          dragState.item.y = Math.max(12, Math.min(90, dragState.origY + dy));
-          dragState.moved = true;
-          const node = board.querySelector(`[data-collage-id="${dragState.item.id}"]`);
-          if (node) { node.style.left = dragState.item.x + '%'; node.style.top = dragState.item.y + '%'; }
-        }, { passive: true });
-        window.addEventListener('mouseup', () => {
-          if (dragState) {
+          el.addEventListener('pointermove', e => {
+            if (!dragState || dragState.pointerId !== e.pointerId || dragState.el !== el) return;
+            e.preventDefault();
+            const dx = ((e.clientX - dragState.startX) / dragState.rect.width) * 100;
+            const dy = ((e.clientY - dragState.startY) / dragState.rect.height) * 100;
+            dragState.item.x = Math.max(8, Math.min(92, dragState.origX + dx));
+            dragState.item.y = Math.max(12, Math.min(90, dragState.origY + dy));
+            el.style.left = dragState.item.x + '%';
+            el.style.top = dragState.item.y + '%';
+          });
+          const endDrag = e => {
+            if (!dragState || dragState.pointerId !== e.pointerId || dragState.el !== el) return;
+            try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+            el.classList.remove('z-30');
             saveState();
             dragState = null;
             renderStudio(container);
             bindPageTitleInputs(container);
-          }
+          };
+          el.addEventListener('pointerup', endDrag);
+          el.addEventListener('pointercancel', endDrag);
         });
 
         if (selItem) {
@@ -1234,7 +1571,81 @@
           r.onload = () => { sm.srcData = r.result; saveState(); drawStickerCanvas(); };
           r.readAsDataURL(file);
         });
-        document.getElementById('smClearPhotoBtn').addEventListener('click', () => { sm.srcData = null; saveState(); drawStickerCanvas(); });
+        const APPLE_EMOJI_SETS = {
+          Cozy: ['☕','🍵','🥐','🕯️','🧸','🛋️','🧣','🎧','📻','🛏️','🐈','🐾','🍪','🥞'],
+          Filming: ['📷','📸','🎞️','🎥','🎬','📹','🎤','🎙️','💻','🖥️','✂️','🎛️','🔦','🔋'],
+          Books: ['📚','📖','📕','📗','📘','📓','📝','✍️','🖋️','✏️','📰','🔖','🗒️','🎓'],
+          Posting: ['📲','📱','🗓️','⏰','✅','📌','📎','🏷️','📈','📊','💬','💌','📮','🚀'],
+          Jakarta: ['🏙️','🛵','🚗','🚆','🚌','🚶‍♀️','📍','🗺️','🛍️','🏬','☕','🧋','🌧️','☂️'],
+          Food: ['🍚','🍙','🍛','🍜','🍝','🍲','🥘','🍱','🍣','🍤','🥟','🍢','🍡','🍗','🍖','🥩','🍳','🥪','🍔','🍟','🍕','🌮','🌯','🥗','🥑','🥐','🍞','🥖','🥨','🥞','🧇','🍰','🧁','🍪','🍩','🍫','🍦','🍧','🍓','🍑','🥭','🍇','🍉','🍵','☕','🧋','🥤','🧃','🍿'],
+          Wellness: ['😴','💤','🧘‍♀️','🚶','🏃‍♀️','🪜','💧','🫀','🫁','🥗','🫖','🧴','🛁','🌿'],
+          Nature: ['🌅','🌄','🌇','🌙','⭐','✨','☁️','🌤️','🌧️','🌈','🌼','🌸','🌻','🍂'],
+          Mood: ['🥰','😌','🥺','🥹','🤭','😴','🤩','🫠','😮‍💨','🫶','🤎','🤍','💗','🔥'],
+          Life: ['🏠','🧺','🧹','🛒','💳','💸','🔑','🎵','🎶','🎟️','✈️','🧳','🎁','💡'],
+        };
+        function paintEmojiGrid() {
+          const grid = document.getElementById('smEmojiGrid');
+          if (!grid) return;
+          const set = APPLE_EMOJI_SETS[sm.emojiCat || 'Cozy'] || APPLE_EMOJI_SETS.Cozy;
+          grid.innerHTML = set.map(ch => `
+            <button type="button" data-pick-emoji="${ch}" class="h-8 rounded-md hover:bg-blush/50 active:scale-95 transition-transform flex items-center justify-center ${sm.emoji === ch ? 'bg-blush/70 ring-1 ring-coral' : ''}">${ch}</button>
+          `).join('');
+          grid.querySelectorAll('[data-pick-emoji]').forEach(btn => btn.addEventListener('click', () => {
+            sm.srcData = null;
+            sm.emoji = btn.dataset.pickEmoji;
+            if (!sm.shape || sm.shape === 'rounded') sm.shape = 'diecut';
+            const inp = document.getElementById('smEmojiInp');
+            if (inp) inp.value = sm.emoji;
+            saveState();
+            renderStudio(container); bindPageTitleInputs(container);
+          }));
+        }
+        paintEmojiGrid();
+
+        container.querySelectorAll('[data-emoji-cat]').forEach(btn => btn.addEventListener('click', () => {
+          sm.emojiCat = btn.dataset.emojiCat;
+          saveState();
+          renderStudio(container); bindPageTitleInputs(container);
+        }));
+        document.getElementById('smEmojiModeBtn')?.addEventListener('click', () => {
+          sm.srcData = null;
+          if (!sm.emoji) sm.emoji = '☕';
+          if (sm.shape === 'rounded') sm.shape = 'diecut';
+          saveState();
+          renderStudio(container); bindPageTitleInputs(container);
+          const freshInp = document.getElementById('smEmojiInp');
+          if (freshInp) { freshInp.focus(); freshInp.select(); }
+        });
+        document.getElementById('smEmojiClearBtn')?.addEventListener('click', () => {
+          sm.emoji = '';
+          saveState();
+          renderStudio(container); bindPageTitleInputs(container);
+        });
+        const smEmojiInpEl = document.getElementById('smEmojiInp');
+        if (smEmojiInpEl) {
+          smEmojiInpEl.addEventListener('focus', () => {
+            try { smEmojiInpEl.select(); } catch (_) {}
+          });
+          const syncEmojiInput = () => {
+            const val = (smEmojiInpEl.value || '').trim();
+            sm.srcData = null;
+            if (!val) {
+              sm.emoji = '';
+            } else {
+              const segs = (typeof Intl !== 'undefined' && Intl.Segmenter)
+                ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(val)].map(s => s.segment)
+                : Array.from(val);
+              sm.emoji = segs[segs.length - 1] || '';
+            }
+            const clr = document.getElementById('smEmojiClearBtn');
+            if (clr) clr.classList.toggle('hidden', !sm.emoji);
+            saveState();
+            drawStickerCanvas();
+          };
+          smEmojiInpEl.addEventListener('input', syncEmojiInput);
+          smEmojiInpEl.addEventListener('compositionend', syncEmojiInput);
+        }
+        document.getElementById('smClearPhotoBtn').addEventListener('click', () => { sm.srcData = null; sm.emoji = ''; saveState(); renderStudio(container); bindPageTitleInputs(container); });
         document.getElementById('smTextInp').addEventListener('input', e => { sm.text = e.target.value; saveState(); drawStickerCanvas(); });
         document.getElementById('smShapeSel').addEventListener('change', e => { sm.shape = e.target.value; saveState(); drawStickerCanvas(); });
         document.getElementById('smBorderCol').addEventListener('input', e => { sm.borderColor = e.target.value; saveState(); drawStickerCanvas(); });
@@ -1245,7 +1656,7 @@
           if (!canvas) return;
           const png = canvas.toDataURL('image/png');
           const id = 'cs_' + Date.now();
-          const lbl = sm.text || 'Sticker';
+          const lbl = sm.emoji ? `${sm.emoji} ${sm.text || 'Sticker'}`.trim() : (sm.text || 'Sticker');
           state.vault.unshift({ id, kind: 'customSticker', label: lbl, value: png, tag: 'Custom' });
           state.collageItems.push({ id: 'ci_' + Date.now(), kind: 'customSticker', label: lbl, value: png, x: 35 + Math.round(Math.random()*30), y: 40 + Math.round(Math.random()*25), scale: 1, rotation: 0 });
           saveState();
@@ -1281,7 +1692,7 @@
           const d = state.selectedCalDay || 27;
           if (!state.calendarMedia[d]) state.calendarMedia[d] = [];
           state.calendarMedia[d].push({ id: 'cm_' + Date.now(), kind: v.kind === 'sticker' ? 'sticker' : 'photo', label: v.label, value: v.value, rotation: Math.round((Math.random()-0.5)*12) });
-          saveState(); showToast(`Stamped onto Calendar Dec ${d}`);
+          saveState(); showToast(`Stamped onto Calendar ${getActiveMonthMeta().short} ${d}`);
         }));
         container.querySelectorAll('[data-vault-del]').forEach(btn => btn.addEventListener('click', () => {
           state.vault = state.vault.filter(x => x.id !== btn.dataset.vaultDel);
@@ -1307,7 +1718,7 @@
             const done = !!(state.habitLogs[h.id] && state.habitLogs[h.id][d]);
             return `
               <td class="p-0.5 text-center border-r border-rule/40 ${d === 27 ? 'bg-coral/10' : ''}">
-                <button data-hab-toggle="${h.id}:${d}" title="${escapeHtml(h.label)} · Dec ${d}"
+                <button data-hab-toggle="${h.id}:${d}" title="${escapeHtml(h.label)} · ${getActiveMonthMeta().short} ${d}"
                   class="w-5 h-5 rounded-sm inline-flex items-center justify-center border text-[11px] leading-none transition-colors ${done ? 'text-paper border-transparent' : 'border-rule bg-paper hover:border-ink/50'}"
                   style="${done ? `background:${h.color};` : ''}">${done ? '&#10003;' : ''}</button>
               </td>
@@ -1337,7 +1748,7 @@
           <div class="animate-spread space-y-5">
             <div class="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">December 2026 · Click any habit name to rename</div>
+                <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">${getActiveMonthMeta().label} · Click any habit name to rename</div>
                 ${editableHeadingHtml('habits', 'font-display text-2xl sm:text-3xl font-medium text-ink')}
               </div>
               <div class="flex items-center gap-2 font-mono text-xs">
@@ -1421,7 +1832,7 @@
         }));
         const s30Items = (state.story30 || []).map(s => ({
           id: s.id, source: 'story30', title: s.idea, subTitle: s.notes, format: s.format,
-          pillar: s.pillar, phase: '#30Hari', dateLabel: s.date, publishDate: s.isoDate || '2027-01-01', prod: s.prod || {
+          pillar: s.pillar, phase: '30-Day', dateLabel: s.date, publishDate: s.isoDate || '2027-01-01', prod: s.prod || {
             idea: { date: '2026-12-29', done: false }, shoot: { date: '2026-12-30', done: false },
             edit: { date: '2026-12-31', done: false }, post: { date: s.isoDate || '2027-01-01', done: false }
           }, ref: s
@@ -1449,15 +1860,15 @@
         const headerHtml = `
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">All 5 CSVs Loaded · 13 Weekly Posts + 31 Daily Stories</div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">Weekly Series · 30-Day Challenge · Ideas Inbox</div>
               ${editableHeadingHtml('hub', 'font-display text-2xl sm:text-3xl font-medium text-ink')}
             </div>
             <div class="flex flex-wrap gap-1.5">
               ${[
-                ['reels', `Reel Ideas (${(state.reelIdeas||[]).length})`],
-                ['story30', `#30Hari (${(state.story30||[]).length})`],
+                ['reels', `Weekly Series (${(state.reelIdeas||[]).length})`],
+                ['story30', `30-Day (${(state.story30||[]).length})`],
+                ['ideas', `Ideas (${(state.contentIdeas||[]).length})`],
                 ['reminders', `Reminders (${dueSoonCount} due)`],
-                ['plan', '13-Week Plan'],
                 ['growth', 'Growth'],
               ].map(([k, lbl]) => `
                 <button data-hub-sub="${k}" class="px-3 py-1.5 rounded-full text-xs font-mono border transition-colors ${sub === k ? 'bg-ink text-paper border-ink' : 'bg-paper text-ink-muted border-rule hover:bg-paper-soft'}">${lbl}</button>
@@ -1467,34 +1878,37 @@
 
           <!-- Editable Main Mission & Audience -->
           <div class="rounded-2xl hardcover-frame p-4 sm:p-5 text-[#063833] space-y-2 border border-[#063833]/15">
-            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#063833]/75">Main Mission (click to edit)</div>
-            <input type="text" data-page-title="mission" placeholder="Write your mission here…" value="${escapeHtml(state.pageTitles.mission || '')}"
-              class="w-full bg-transparent font-display italic text-lg sm:text-xl text-[#063833] border-b border-[#063833]/25 focus:border-[#063833] focus:outline-none pb-1" />
+            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#063833]/70">Main Mission (click to edit)</div>
+            <input type="text" data-page-title="mission" value="${escapeHtml(state.pageTitles.mission !== undefined ? state.pageTitles.mission : '')}" placeholder="Write your main mission or monthly intention..."
+              class="w-full bg-transparent font-display italic text-lg sm:text-xl text-[#063833] placeholder:text-[#063833]/40 border-b border-[#063833]/25 focus:border-[#063833] focus:outline-none pb-1" />
             <div class="flex flex-wrap items-center gap-2 pt-1 text-xs text-[#063833]/85">
-              <span class="font-mono text-[10px] uppercase tracking-wider text-[#063833] shrink-0">Audience:</span>
-              <input type="text" data-page-title="audience" placeholder="Describe your audience…" value="${escapeHtml(state.pageTitles.audience || '')}"
-                class="flex-1 min-w-[220px] bg-transparent text-xs text-[#063833]/90 focus:text-[#063833] focus:outline-none border-b border-transparent focus:border-blush/30" />
+              <span class="font-mono text-[10px] uppercase tracking-wider text-[#063833] font-medium shrink-0">Audience:</span>
+              <input type="text" data-page-title="audience" value="${escapeHtml(state.pageTitles.audience !== undefined ? state.pageTitles.audience : '')}" placeholder="Describe your audience..."
+                class="flex-1 min-w-[220px] bg-transparent text-xs text-[#063833]/90 placeholder:text-[#063833]/40 focus:text-[#063833] focus:outline-none border-b border-transparent focus:border-[#063833]/30" />
             </div>
           </div>
 
-          <!-- 3 Editable Content Pillars -->
+          <!-- 3 Editable Content Pillars (sync across 30-Day, Weekly Series & Ideas) -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            ${(state.pillars || PILLAR_DEFS).map((pd, idx) => {
-              const planCnt = (state.contentPlan || []).filter(p => mapToNewPillar(p.pillar) === pd.id).length;
-              const s30Cnt = (state.story30 || []).filter(s => mapToNewPillar(s.pillar) === pd.id).length;
-              const active = state.hubPillarFilter === pd.id;
-              return `<div class="text-left p-3.5 rounded-xl border transition-all space-y-2 ${active ? 'bg-paper-soft border-coral ring-2 ring-coral/30' : 'bg-paper border-rule hover:border-rule-strong'}">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5 flex-1 min-w-0">
+            ${getPillarDefs().map(pd => {
+              const rpCnt = (state.reelIdeas || []).filter(r => mapToNewPillar(r.section || r.pillarLabel) === pd.key).length;
+              const s30Cnt = (state.story30 || []).filter(s => mapToNewPillar(s.pillar) === pd.key).length;
+              const active = state.hubPillarFilter === pd.key;
+              return `<div class="p-3.5 rounded-xl border transition-all ${active ? 'bg-paper-soft border-coral ring-2 ring-coral/30' : 'bg-paper border-rule hover:border-rule-strong'}">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="inline-flex items-center gap-1.5 flex-1 min-w-0">
                     <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${pd.color}"></span>
-                    <input data-pil-field="${idx}:name" value="${escapeHtml(pd.name || '')}" placeholder="Pillar ${idx+1} name…" class="editable-inline bg-transparent font-display text-[15px] font-medium text-ink w-full px-1 -mx-1 focus:bg-paper-soft focus:outline-none" />
-                  </div>
-                  <input data-pil-field="${idx}:job" value="${escapeHtml(pd.job || '')}" placeholder="Role…" class="editable-inline w-24 text-right font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-paper-soft border border-blush text-ink-muted focus:outline-none" />
+                    <input type="text" data-pdef-edit="${pd.key}:name" value="${escapeHtml(pd.name)}" aria-label="Pillar name"
+                      class="editable-inline bg-transparent font-display text-[15px] font-medium text-ink w-full min-w-0 px-1 -mx-1 focus:bg-paper-soft focus:outline-none" />
+                  </span>
+                  <input type="text" data-pdef-edit="${pd.key}:job" value="${escapeHtml(pd.job)}" aria-label="Pillar role"
+                    class="editable-inline font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-paper-soft border border-blush text-ink-muted w-28 text-center focus:outline-none shrink-0" />
                 </div>
-                <textarea data-pil-field="${idx}:desc" rows="2" placeholder="Describe what belongs in this pillar…" class="editable-inline w-full bg-transparent text-[11px] text-ink-muted leading-snug resize-none px-1 -mx-1 focus:bg-paper-soft focus:outline-none">${escapeHtml(pd.desc || '')}</textarea>
-                <div class="flex items-center justify-between font-mono text-[10px] text-slate">
-                  <span>${planCnt} weekly · ${s30Cnt} daily</span>
-                  <button data-pillar-card="${pd.id}" class="text-coral hover:underline">${active ? 'Clear filter' : 'Filter'}</button>
+                <textarea data-pdef-edit="${pd.key}:desc" rows="2" placeholder="Describe this pillar..."
+                  class="editable-inline w-full bg-transparent text-[11px] text-ink-muted leading-snug px-1 -mx-1 focus:bg-paper-soft focus:outline-none">${escapeHtml(pd.desc)}</textarea>
+                <div class="mt-2 flex items-center justify-between font-mono text-[10px] text-slate">
+                  <span>${rpCnt} series · ${s30Cnt} daily posts</span>
+                  <button type="button" data-pillar-card="${pd.key}" class="px-2 py-0.5 rounded border border-rule hover:border-coral text-[9.5px] ${active ? 'bg-coral text-paper border-coral' : 'bg-paper text-ink-muted'}">${active ? 'Showing' : 'Filter'}</button>
                 </div>
               </div>`;
             }).join('')}
@@ -1502,88 +1916,57 @@
         `;
 
         if (sub === 'reels') {
-          const sections = [
-            { key: 'My Pages', label: (state.pillars?.[0]?.name || 'Pillar 1'), sub: (state.pillars?.[0]?.job || 'Set role above'), color: '#063833' },
-            { key: 'Passing Pages', label: (state.pillars?.[1]?.name || 'Pillar 2'), sub: (state.pillars?.[1]?.job || 'Set role above'), color: '#D2927B' },
-            { key: 'Made Small', label: (state.pillars?.[2]?.name || 'Pillar 3'), sub: (state.pillars?.[2]?.job || 'Set role above'), color: '#748789' },
-          ];
-          const secHtml = sections.map(sec => {
-            const list = (state.reelIdeas || []).filter(r => r.section === sec.key);
-            const cards = list.map(r => `
-              <article class="p-4 rounded-xl bg-paper border border-rule flex flex-col gap-2 hover:border-rule-strong transition-colors">
-                <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
-                  <input data-reel-field="${r.id}:dateLabel" value="${escapeHtml(r.dateLabel)}" class="editable-inline w-24 bg-transparent text-coral font-medium px-1 -mx-1 focus:bg-paper-soft focus:outline-none" />
-                  <div class="flex items-center gap-1">
-                    <input data-reel-field="${r.id}:sourceTpl" value="${escapeHtml(r.sourceTpl)}" class="editable-inline w-28 text-right px-1.5 py-0.5 rounded bg-paper-soft border border-blush text-ink-muted focus:outline-none" />
-                    <button data-reel-del="${r.id}" title="Delete reel idea" class="text-slate hover:text-coral px-1">&times;</button>
-                  </div>
-                </div>
-                <div class="flex items-start gap-2">
-                  <input type="checkbox" data-reel-done="${r.id}" ${r.done ? 'checked' : ''} class="w-4 h-4 mt-1 accent-[#063833] cursor-pointer shrink-0" />
-                  <input data-reel-field="${r.id}:hook" value="${escapeHtml(r.hook)}" class="editable-inline flex-1 bg-transparent font-display text-[15px] leading-snug px-1 -mx-1 focus:bg-paper-soft focus:outline-none ${r.done ? 'line-through text-slate' : 'text-ink'}" />
-                </div>
-                <textarea data-reel-field="${r.id}:idea" rows="3" class="editable-inline ml-6 bg-transparent text-xs text-ink-muted leading-relaxed px-1 -mx-1 resize-none focus:bg-paper-soft focus:outline-none">${escapeHtml(r.idea)}</textarea>
-                <div class="mt-auto pt-2 pl-6 border-t border-rule/50 flex flex-wrap gap-1.5 font-mono text-[9.5px] text-slate">
-                  <span>Idea <strong class="text-ink">${r.prod.idea.date.slice(5)}</strong></span>·
-                  <span>Shoot <strong class="text-ink">${r.prod.shoot.date.slice(5)}</strong></span>·
-                  <span>Edit <strong class="text-ink">${r.prod.edit.date.slice(5)}</strong></span>·
-                  <span>Post <strong class="text-ink">${r.prod.post.date.slice(5)}</strong></span>
-                </div>
-              </article>
-            `).join('');
+          const sortedReels = [...(state.reelIdeas || [])].sort((a, b) => (a.isoDate || '').localeCompare(b.isoDate || ''));
+          const doneReels = sortedReels.filter(x => x.done).length;
+          const pillarColor = { 'My Pages': '#063833', 'Passing Pages': '#D2927B', 'Made Small': '#748789' };
+
+          const rows = sortedReels.map((r, idx) => {
+            const pColor = pillarColor[r.section] || '#063833';
             return `
-              <section class="space-y-2.5">
-                <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2">
-                  <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full" style="background:${sec.color}"></span>
-                    <h3 class="font-display text-xl font-medium text-ink">${escapeHtml(sec.label || sec.key)}</h3>
-                    <span class="font-mono text-[10px] text-ink-muted">(${sec.sub})</span>
-                  </div>
-                  <span class="font-mono text-[11px] text-slate">${list.filter(x => x.done).length}/${list.length} done</span>
+              <div class="flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-3 px-4 py-3 border-b border-rule/60 last:border-b-0 hover:bg-paper-soft/50 transition-colors">
+                <div class="flex items-center gap-2.5 shrink-0 sm:w-36 pt-0.5">
+                  <input type="checkbox" data-reel-done="${r.id}" ${r.done ? 'checked' : ''} class="w-4 h-4 accent-[#d2927b] cursor-pointer shrink-0" />
+                  <span class="font-mono text-[10px] text-slate w-5">${String(idx + 1).padStart(2, '0')}</span>
+                  <input data-reel-field="${r.id}:dateLabel" value="${escapeHtml(r.dateLabel)}" class="editable-inline w-20 bg-transparent font-mono text-[11px] font-medium text-coral px-1 -mx-1 focus:bg-paper-soft focus:outline-none" />
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${cards}</div>
-              </section>
+                <div class="flex-1 min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input data-reel-field="${r.id}:hook" value="${escapeHtml(r.hook)}" class="editable-inline flex-1 min-w-[200px] bg-transparent font-display text-[15px] leading-snug px-1 -mx-1 focus:bg-paper-soft focus:outline-none ${r.done ? 'line-through text-slate' : 'text-ink'}" />
+                    <span class="inline-flex items-center gap-1 font-mono text-[9.5px] px-2 py-0.5 rounded-full bg-paper-soft border border-blush text-ink-muted shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full" style="background:${getPillarColor(r.section)}"></span><span data-pdef-label="${mapToNewPillar(r.section)}">${escapeHtml(getPillarName(r.section))}</span>
+                    </span>
+                  </div>
+                  <textarea data-reel-field="${r.id}:idea" rows="2" class="editable-inline w-full bg-transparent text-xs text-ink-muted leading-relaxed px-1 -mx-1 resize-none focus:bg-paper-soft focus:outline-none">${escapeHtml(r.idea)}</textarea>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 font-mono text-[9.5px] text-slate">
+                    <div class="flex flex-wrap gap-1.5">
+                      <span>Idea <strong class="text-ink">${r.prod.idea.date.slice(5)}</strong></span>·
+                      <span>Shoot <strong class="text-ink">${r.prod.shoot.date.slice(5)}</strong></span>·
+                      <span>Edit <strong class="text-ink">${r.prod.edit.date.slice(5)}</strong></span>·
+                      <span>Post <strong class="text-ink">${r.prod.post.date.slice(5)}</strong></span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <input data-reel-field="${r.id}:sourceTpl" value="${escapeHtml(r.sourceTpl)}" class="editable-inline w-32 text-right px-1.5 py-0.5 rounded bg-paper-soft/70 border border-blush/70 text-ink-muted focus:outline-none" />
+                      <button data-reel-del="${r.id}" title="Delete idea" class="text-slate hover:text-coral px-1 text-sm leading-none">&times;</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             `;
           }).join('');
 
-          const pNames = (state.pillars || []).map((p, i) => p.name || `Pillar ${i+1}`);
-          const addReelForm = `
-            <form id="addReelIdeaForm" class="p-3.5 rounded-xl bg-paper border border-rule grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-              <input id="reelDateInp" type="text" placeholder="Date (e.g. Day 1)" class="sm:col-span-2 px-3 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs" />
-              <input id="reelHookInp" type="text" placeholder="Reel hook or title…" required class="sm:col-span-4 px-3 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs" />
-              <input id="reelIdeaInp" type="text" placeholder="Shot note / concept…" class="sm:col-span-3 px-3 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs" />
-              <select id="reelSecSel" class="sm:col-span-2 px-2 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs">
-                <option value="My Pages">${escapeHtml(pNames[0] || 'My Pages')}</option>
-                <option value="Passing Pages">${escapeHtml(pNames[1] || 'Passing Pages')}</option>
-                <option value="Made Small">${escapeHtml(pNames[2] || 'Made Small')}</option>
-              </select>
-              <button type="submit" class="sm:col-span-1 px-3 py-1.5 rounded-md bg-ink text-paper text-xs font-medium hover:bg-ink/90">Add</button>
-            </form>
-          `;
-          container.innerHTML = `<div class="animate-spread space-y-6">
+          container.innerHTML = `<div class="animate-spread space-y-5">
             ${headerHtml}
-            ${addReelForm}
-            ${secHtml}
+            <section class="rounded-2xl bg-paper border border-rule overflow-hidden">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 bg-paper-soft/60 border-b border-rule">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-display text-xl font-medium text-ink">Weekly Series</h3>
+                  <span class="font-mono text-[10px] text-ink-muted">Every Friday · Jan 1 – Apr 30, 2027</span>
+                </div>
+                <span class="font-mono text-[11px] text-slate">${doneReels}/${sortedReels.length} done</span>
+              </div>
+              <div class="divide-y divide-rule/50">${rows || '<div class="p-6 text-center text-xs text-slate">No ideas left in the list.</div>'}</div>
+            </section>
           </div>`;
-
-          document.getElementById('addReelIdeaForm').addEventListener('submit', e => {
-            e.preventDefault();
-            const hook = document.getElementById('reelHookInp').value.trim();
-            if (!hook) return;
-            const dateLabel = document.getElementById('reelDateInp').value.trim() || `Day ${(state.reelIdeas||[]).length + 1}`;
-            const idea = document.getElementById('reelIdeaInp').value.trim();
-            const section = document.getElementById('reelSecSel').value;
-            const iso = '2027-01-02';
-            state.reelIdeas.unshift({
-              id: 'rp_' + Date.now(), section, pillarLabel: section, sourceTpl: 'Custom',
-              dateLabel, isoDate: iso, format: 'Reel', hook, idea, done: false,
-              prod: {
-                idea: { date: '2026-12-30', done: false }, shoot: { date: '2026-12-31', done: false },
-                edit: { date: '2027-01-01', done: false }, post: { date: iso, done: false },
-              }
-            });
-            saveState(); showToast('Added reel idea'); renderHub(container); bindPageTitleInputs(container);
-          });
 
           container.querySelectorAll('[data-reel-done]').forEach(cb => cb.addEventListener('change', () => {
             const item = (state.reelIdeas || []).find(x => x.id === cb.dataset.reelDone);
@@ -1600,82 +1983,89 @@
           }));
         } else if (sub === 'story30') {
           const statuses = ['All', 'Idea', 'Drafting', 'Posted'];
-          const sections = [
-            { key: 'Raw Slice of Life', title: 'My Pages', sub: 'Raw Slice of Life · Story / Trust', color: '#063833' },
-            { key: 'English as a Key', title: 'Passing Pages', sub: 'English as a Key · Discovery / Shares', color: '#D2927B' },
-            { key: 'Art Made Accessible', title: 'Made Small', sub: 'Art Made Accessible · Craft / Saves', color: '#748789' },
-          ];
           const pf = state.hubPillarFilter || 'All';
-          const filtered = (state.story30 || []).filter(item =>
-            (state.storyFilterStatus === 'All' || item.status === state.storyFilterStatus) &&
-            (pf === 'All' || mapToNewPillar(item.pillar) === pf)
-          );
-          const secHtml = sections.filter(s => pf === 'All' || s.key === pf).map(sec => {
-            const list = filtered.filter(item => mapToNewPillar(item.pillar) === sec.key);
-            const cardsHtml = list.map(item => {
-              const statusStyle = item.status === 'Posted'
-                ? 'bg-ink text-paper'
-                : item.status === 'Drafting'
-                  ? 'bg-gold/25 text-ink border border-gold/50'
-                  : 'bg-paper-soft text-ink-muted border border-rule';
-              return `
-                <article class="p-4 rounded-xl bg-paper border border-rule hover:border-rule-strong transition-colors flex flex-col gap-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1 font-mono text-[11px] text-slate">
-                      <input data-s30-field="${item.id}:date" value="${escapeHtml(item.date)}" class="editable-inline w-16 bg-transparent text-coral px-1 -mx-1 focus:bg-paper-soft focus:outline-none" />
-                      <span>·</span>
-                      <input data-s30-field="${item.id}:format" value="${escapeHtml(item.format)}" class="editable-inline w-16 bg-transparent text-slate px-1 focus:bg-paper-soft focus:outline-none" />
-                    </div>
-                    <button data-story-cycle="${item.id}" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] ${statusStyle}" title="Click to cycle status">${escapeHtml(item.status)}</button>
-                  </div>
-                  <input data-s30-field="${item.id}:idea" value="${escapeHtml(item.idea)}" class="editable-inline bg-transparent font-display text-[15px] leading-snug text-ink px-1 -mx-1 focus:bg-paper-soft focus:outline-none" />
-                  <textarea data-s30-field="${item.id}:notes" rows="2" placeholder="Add notes..." class="editable-inline bg-transparent text-xs text-ink-muted leading-relaxed px-1 -mx-1 resize-none focus:bg-paper-soft focus:outline-none">${escapeHtml(item.notes || '')}</textarea>
-                  <div class="mt-auto pt-2 border-t border-rule/50 flex items-center justify-between text-[10px] font-mono">
-                    <select data-s30-pillar="${item.id}" class="bg-transparent text-slate focus:outline-none cursor-pointer">
-                      <option value="My Pages" ${sec.title==='My Pages'?'selected':''}>My Pages</option>
-                      <option value="Passing Pages" ${sec.title==='Passing Pages'?'selected':''}>Passing Pages</option>
-                      <option value="Made Small" ${sec.title==='Made Small'?'selected':''}>Made Small</option>
-                    </select>
-                    <button data-story-del="${item.id}" class="text-slate hover:text-coral">Remove</button>
-                  </div>
-                </article>
-              `;
-            }).join('') || '<div class="col-span-full p-5 text-center rounded-xl border border-dashed border-rule text-xs text-slate">No entries in this section.</div>';
+          const pDefs = getPillarDefs();
+
+          const filtered = [...(state.story30 || [])]
+            .filter(item =>
+              (state.storyFilterStatus === 'All' || item.status === state.storyFilterStatus) &&
+              (pf === 'All' || mapToNewPillar(item.pillar) === pf)
+            )
+            .sort((a, b) => (a.isoDate || '').localeCompare(b.isoDate || '') || ((a.dayNumber || 999) - (b.dayNumber || 999)));
+
+          const rowsHtml = filtered.map((item, idx) => {
+            const pKey = mapToNewPillar(item.pillar);
+            const pDef = pDefs.find(x => x.key === pKey) || pDefs[0];
+            const pColor = pDef.color;
+            const pLabel = pDef.name;
+            const statusStyle = item.status === 'Posted'
+              ? 'bg-ink text-paper'
+              : item.status === 'Drafting'
+                ? 'bg-gold/25 text-ink border border-gold/50'
+                : 'bg-paper-soft text-ink-muted border border-rule';
+            const num = item.dayNumber ? String(item.dayNumber).padStart(2, '0') : String(idx + 1).padStart(2, '0');
             return `
-              <section class="space-y-2.5">
-                <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-2">
-                  <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full" style="background:${sec.color}"></span>
-                    <h3 class="font-display text-xl font-medium text-ink">${sec.title}</h3>
-                    <span class="font-mono text-[10px] text-ink-muted">(${sec.sub})</span>
-                  </div>
-                  <span class="font-mono text-[11px] text-slate tabular">${list.length} ${list.length === 1 ? 'post' : 'posts'}</span>
+              <div class="flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-3 px-4 py-3 hover:bg-paper-soft/50 transition-colors">
+                <div class="flex items-center gap-2 shrink-0 sm:w-36 pt-0.5 font-mono text-[11px]">
+                  <span class="text-slate w-5">${num}</span>
+                  <input data-s30-field="${item.id}:date" value="${escapeHtml(item.date)}" class="editable-inline w-14 bg-transparent text-coral font-medium px-1 -mx-1 focus:bg-paper-soft focus:outline-none" />
+                  <span class="text-slate/70 text-[10px]">${escapeHtml(item.day || '')}</span>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${cardsHtml}</div>
-              </section>
+                <div class="flex-1 min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input data-s30-field="${item.id}:idea" value="${escapeHtml(item.idea)}" class="editable-inline flex-1 min-w-[200px] bg-transparent font-display text-[15px] leading-snug text-ink px-1 -mx-1 focus:bg-paper-soft focus:outline-none" />
+                    <span class="inline-flex items-center gap-1 font-mono text-[9.5px] px-2 py-0.5 rounded-full bg-paper-soft border border-blush text-ink-muted shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full" style="background:${pColor}"></span>
+                      <select data-s30-pillar="${item.id}" data-pillar-sync="row" class="bg-transparent text-ink-muted focus:outline-none cursor-pointer">
+                        ${pDefs.map(d => `<option value="${d.key}" data-pdef-opt="${d.key}" ${pKey===d.key?'selected':''}>${escapeHtml(d.name)}</option>`).join('')}
+                      </select>
+                    </span>
+                  </div>
+                  <textarea data-s30-field="${item.id}:notes" rows="1" placeholder="Add body notes..." class="editable-inline w-full bg-transparent text-xs text-ink-muted leading-relaxed px-1 -mx-1 resize-y focus:bg-paper-soft focus:outline-none">${escapeHtml(item.notes || '')}</textarea>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 font-mono text-[10px]">
+                    <div class="flex items-center gap-2 text-slate">
+                      <input data-s30-field="${item.id}:format" value="${escapeHtml(item.format)}" class="editable-inline w-16 bg-transparent text-slate px-1 -mx-1 focus:bg-paper-soft focus:outline-none" />
+                      ${item.prod && item.prod.idea ? `<span>· Idea <strong class="text-ink">${item.prod.idea.date.slice(5)}</strong> · Shoot <strong class="text-ink">${item.prod.shoot.date.slice(5)}</strong> · Edit <strong class="text-ink">${item.prod.edit.date.slice(5)}</strong></span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button data-story-cycle="${item.id}" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] ${statusStyle}" title="Click to cycle status">${escapeHtml(item.status)}</button>
+                      <button data-story-del="${item.id}" class="text-slate hover:text-coral">Remove</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             `;
           }).join('');
+
+          const postedCnt = filtered.filter(x => x.status === 'Posted').length;
 
           container.innerHTML = `<div class="animate-spread space-y-5">
             ${headerHtml}
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-mono text-xs text-ink-muted">#30HariBercerita · Grouped by Pillar (${filtered.length} shown)</span>
+              <span class="font-mono text-xs text-ink-muted">30-Day Challenge · Chronological List (${filtered.length} shown${pf !== 'All' ? ` · ${pf}` : ''})</span>
               <select id="hubStoryStatusFilter" class="px-3 py-1 rounded-md border border-rule bg-paper text-xs font-mono text-ink">
                 ${statuses.map(s => `<option ${state.storyFilterStatus===s?'selected':''}>${s}</option>`).join('')}
               </select>
             </div>
             <form id="hubAddStoryForm" class="p-3.5 rounded-xl bg-paper border border-rule grid grid-cols-1 sm:grid-cols-12 gap-2.5">
               <input id="hubStoryDateInput" type="text" placeholder="Date (e.g. Jan 10)" class="sm:col-span-2 px-3 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs" />
-              <input id="hubStoryIdeaInput" type="text" placeholder="Add a new #30HariBercerita idea..." required class="sm:col-span-5 px-3 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs" />
+              <input id="hubStoryIdeaInput" type="text" placeholder="Add a new 30-Day Challenge idea..." required class="sm:col-span-5 px-3 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs" />
               <select id="hubStoryFormatInput" class="sm:col-span-2 px-2.5 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs"><option>Photo</option><option>Clip</option><option>Reel</option><option>Carousel</option></select>
               <select id="hubStoryPillarInput" class="sm:col-span-2 px-2.5 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs">
-                <option value="My Pages">My Pages</option>
-                <option value="Passing Pages">Passing Pages</option>
-                <option value="Made Small">Made Small</option>
+                ${pDefs.map(d => `<option value="${d.key}" data-pdef-opt="${d.key}">${escapeHtml(d.name)}</option>`).join('')}
               </select>
               <button type="submit" class="sm:col-span-1 px-3 py-1.5 rounded-md bg-ink text-paper text-xs font-medium hover:bg-ink/90">Add</button>
             </form>
-            ${secHtml}
+            <section class="rounded-2xl bg-paper border border-rule overflow-hidden">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 bg-paper-soft/60 border-b border-rule">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-display text-xl font-medium text-ink">30-Day Challenge</h3>
+                  <span class="font-mono text-[10px] text-ink-muted">Add your daily prompts &amp; pick any pillar above</span>
+                </div>
+                <span class="font-mono text-[11px] text-slate">${postedCnt}/${filtered.length} posted</span>
+              </div>
+              <div class="divide-y divide-rule/50">${rowsHtml || '<div class="p-6 text-center text-xs text-slate">No entries match this filter.</div>'}</div>
+            </section>
           </div>`;
 
           document.getElementById('hubStoryStatusFilter').addEventListener('change', e => {
@@ -1692,7 +2082,7 @@
               idea, pillar: document.getElementById('hubStoryPillarInput').value,
               status: 'Idea', notes: ''
             });
-            saveState(); showToast('Added #30Hari idea'); renderHub(container); bindPageTitleInputs(container);
+            saveState(); showToast('Added 30-Day idea'); renderHub(container); bindPageTitleInputs(container);
           });
           const order = ['Idea', 'Drafting', 'Posted'];
           container.querySelectorAll('[data-story-cycle]').forEach(btn => btn.addEventListener('click', () => {
@@ -1711,6 +2101,149 @@
             const item = state.story30.find(x => x.id === sel.dataset.s30Pillar);
             if (item) { item.pillar = sel.value; saveState(); renderHub(container); bindPageTitleInputs(container); }
           }));
+        } else if (sub === 'ideas') {
+          if (!Array.isArray(state.contentIdeas)) state.contentIdeas = [];
+          const statuses = ['All', 'Brainstorm', 'Ready', 'Scheduled', 'Posted'];
+          const pf = state.hubPillarFilter || 'All';
+          const pDefs = getPillarDefs();
+          const pColorMap = { 'p1': pDefs[0].color, 'p2': pDefs[1].color, 'p3': pDefs[2].color, 'Unassigned': '#94a3b8' };
+          const curStatusFilter = state.ideaFilterStatus || 'All';
+
+          const filtered = state.contentIdeas.filter(item =>
+            (curStatusFilter === 'All' || item.status === curStatusFilter) &&
+            (pf === 'All' || mapToNewPillar(item.pillar) === pf)
+          );
+
+          const rowsHtml = filtered.map((item, idx) => {
+            const pLabel = item.pillar || 'Unassigned';
+            const pColor = pColorMap[pLabel] || '#94a3b8';
+            const statusStyle = item.status === 'Posted'
+              ? 'bg-ink text-paper'
+              : item.status === 'Ready' || item.status === 'Scheduled'
+                ? 'bg-gold/25 text-ink border border-gold/50'
+                : 'bg-paper-soft text-ink-muted border border-rule';
+            return `
+              <div class="flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-3 px-4 py-3 hover:bg-paper-soft/50 transition-colors">
+                <div class="flex items-center gap-2 shrink-0 sm:w-28 pt-0.5 font-mono text-[10px]">
+                  <span class="text-slate w-5">${String(idx + 1).padStart(2, '0')}</span>
+                  <span class="text-coral">${escapeHtml(item.dateAdded || '')}</span>
+                </div>
+                <div class="flex-1 min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <input data-idea-field="${item.id}:title" value="${escapeHtml(item.title)}" class="editable-inline flex-1 min-w-[200px] bg-transparent font-display text-[15px] leading-snug text-ink px-1 -mx-1 focus:bg-paper-soft focus:outline-none" />
+                    <span class="inline-flex items-center gap-1 font-mono text-[9.5px] px-2 py-0.5 rounded-full bg-paper-soft border border-blush text-ink-muted shrink-0">
+                      <span class="w-1.5 h-1.5 rounded-full" style="background:${pColor}"></span>
+                      <select data-idea-pillar="${item.id}" class="bg-transparent text-ink-muted focus:outline-none cursor-pointer">
+                        <option value="Unassigned" ${pLabel==='Unassigned'?'selected':''}>Unassigned</option>
+                        ${pDefs.map(d => `<option value="${d.key}" data-pdef-opt="${d.key}" ${mapToNewPillar(pLabel)===d.key && pLabel!=='Unassigned'?'selected':''}>${escapeHtml(d.name)}</option>`).join('')}
+                      </select>
+                    </span>
+                  </div>
+                  <textarea data-idea-field="${item.id}:notes" rows="2" placeholder="Notes, hook drafts, word economy ideas, or link..." class="editable-inline w-full bg-transparent text-xs text-ink-muted leading-relaxed px-1 -mx-1 resize-y focus:bg-paper-soft focus:outline-none">${escapeHtml(item.notes || '')}</textarea>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 font-mono text-[10px]">
+                    <div class="flex items-center gap-2 text-slate">
+                      <input data-idea-field="${item.id}:format" value="${escapeHtml(item.format || 'Reel')}" class="editable-inline w-16 bg-transparent text-slate px-1 -mx-1 focus:bg-paper-soft focus:outline-none" />
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button data-idea-send-s30="${item.id}" class="text-[10px] text-ink-muted hover:text-ink underline decoration-rule">+ 30-Day</button>
+                      <button data-idea-cycle="${item.id}" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] ${statusStyle}" title="Click to cycle status">${escapeHtml(item.status || 'Brainstorm')}</button>
+                      <button data-idea-del="${item.id}" class="text-slate hover:text-coral">Remove</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          container.innerHTML = `<div class="animate-spread space-y-5">
+            ${headerHtml}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs text-ink-muted">Content Ideas Inbox · Capture anything fast (${filtered.length} shown)</span>
+              <select id="hubIdeaStatusFilter" class="px-3 py-1 rounded-md border border-rule bg-paper text-xs font-mono text-ink">
+                ${statuses.map(s => `<option ${curStatusFilter===s?'selected':''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <form id="hubAddIdeaForm" class="p-4 rounded-xl bg-paper border border-rule space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <input id="hubIdeaTitleInput" type="text" placeholder="Type a new content idea or hook..." required class="sm:col-span-6 px-3 py-2 rounded-md border border-rule bg-paper-soft/40 text-xs focus:border-coral focus:outline-none" />
+                <select id="hubIdeaFormatInput" class="sm:col-span-2 px-2.5 py-2 rounded-md border border-rule bg-paper-soft/40 text-xs">
+                  <option>Reel</option><option>Carousel</option><option>Photo</option><option>Clip</option><option>Story</option><option>Note</option>
+                </select>
+                <select id="hubIdeaPillarInput" class="sm:col-span-2 px-2.5 py-2 rounded-md border border-rule bg-paper-soft/40 text-xs">
+                  <option value="Unassigned">Unassigned</option>
+                  ${pDefs.map(d => `<option value="${d.key}" data-pdef-opt="${d.key}">${escapeHtml(d.name)}</option>`).join('')}
+                </select>
+                <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-md bg-ink text-paper text-xs font-medium hover:bg-ink/90">+ Add Idea</button>
+              </div>
+              <textarea id="hubIdeaNotesInput" rows="2" placeholder="Optional notes, script bits, or inspiration link..." class="w-full px-3 py-2 rounded-md border border-rule bg-paper-soft/40 text-xs resize-y focus:border-coral focus:outline-none"></textarea>
+            </form>
+            <section class="rounded-2xl bg-paper border border-rule overflow-hidden">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 bg-paper-soft/60 border-b border-rule">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-display text-xl font-medium text-ink">New Content Ideas</h3>
+                  <span class="font-mono text-[10px] text-ink-muted">Brainstorm inbox · newest first</span>
+                </div>
+                <span class="font-mono text-[11px] text-slate">${state.contentIdeas.length} saved</span>
+              </div>
+              <div class="divide-y divide-rule/50">${rowsHtml || '<div class="p-8 text-center text-xs text-slate">No ideas yet — type your first one above and hit + Add Idea.</div>'}</div>
+            </section>
+          </div>`;
+
+          document.getElementById('hubIdeaStatusFilter')?.addEventListener('change', e => {
+            state.ideaFilterStatus = e.target.value; saveState(); renderHub(container); bindPageTitleInputs(container);
+          });
+          document.getElementById('hubAddIdeaForm')?.addEventListener('submit', e => {
+            e.preventDefault();
+            const title = document.getElementById('hubIdeaTitleInput').value.trim();
+            if (!title) return;
+            const shortDate = `${getActiveMonthMeta().short} ${state.currentDay || 1}`;
+            state.contentIdeas.unshift({
+              id: 'ci_idea_' + Date.now(),
+              title,
+              notes: document.getElementById('hubIdeaNotesInput').value.trim(),
+              format: document.getElementById('hubIdeaFormatInput').value,
+              pillar: document.getElementById('hubIdeaPillarInput').value,
+              status: 'Brainstorm',
+              dateAdded: shortDate,
+            });
+            saveState(); showToast('Saved to Content Ideas!'); renderHub(container); bindPageTitleInputs(container);
+          });
+          const ideaOrder = ['Brainstorm', 'Ready', 'Scheduled', 'Posted'];
+          container.querySelectorAll('[data-idea-cycle]').forEach(btn => btn.addEventListener('click', () => {
+            const item = state.contentIdeas.find(x => x.id === btn.dataset.ideaCycle);
+            if (item) { item.status = ideaOrder[(ideaOrder.indexOf(item.status || 'Brainstorm') + 1) % ideaOrder.length]; saveState(); renderHub(container); bindPageTitleInputs(container); }
+          }));
+          container.querySelectorAll('[data-idea-pillar]').forEach(sel => sel.addEventListener('change', () => {
+            const item = state.contentIdeas.find(x => x.id === sel.dataset.ideaPillar);
+            if (item) { item.pillar = sel.value; saveState(); renderHub(container); bindPageTitleInputs(container); }
+          }));
+          container.querySelectorAll('[data-idea-field]').forEach(el => el.addEventListener('input', () => {
+            const [id, field] = el.dataset.ideaField.split(':');
+            const item = state.contentIdeas.find(x => x.id === id);
+            if (item) { item[field] = el.value; saveState(); }
+          }));
+          container.querySelectorAll('[data-idea-send-s30]').forEach(btn => btn.addEventListener('click', () => {
+            const item = state.contentIdeas.find(x => x.id === btn.dataset.ideaSendS30);
+            if (!item) return;
+            state.story30.push({
+              id: 's_' + Date.now(),
+              dayNumber: state.story30.length + 1,
+              date: `Jan ${Math.min(31, state.story30.length + 1)}`,
+              day: 'TBD',
+              isoDate: '2027-01-31',
+              format: item.format || 'Reel',
+              idea: item.title,
+              pillar: item.pillar === 'Unassigned' ? 'My Pages' : item.pillar,
+              status: 'Idea',
+              notes: item.notes || ''
+            });
+            item.status = 'Scheduled';
+            saveState(); showToast('Copied idea to 30-Day Challenge!'); renderHub(container); bindPageTitleInputs(container);
+          }));
+          container.querySelectorAll('[data-idea-del]').forEach(btn => btn.addEventListener('click', () => {
+            state.contentIdeas = state.contentIdeas.filter(x => x.id !== btn.dataset.ideaDel);
+            saveState(); renderHub(container); bindPageTitleInputs(container);
+          }));
         } else if (sub === 'reminders') {
           const rf = state.reminderFilter || 'week';
           const visible = allTasks
@@ -1718,6 +2251,7 @@
               if (rf === 'week') return t.urgency === 'overdue' || t.urgency === 'today' || t.urgency === 'week';
               if (rf === 'plan') return t.item.source === 'plan';
               if (rf === 'story30') return t.item.source === 'story30';
+              if (rf === 'reels') return t.item.source === 'reels';
               return true;
             })
             .sort((a, b) => a.stObj.date.localeCompare(b.stObj.date))
@@ -1736,7 +2270,7 @@
             return `
               <tr class="border-b border-rule/55 hover:bg-paper-soft/45 text-xs">
                 <td class="px-3 py-2">
-                  <input type="checkbox" data-prod-toggle="${t.item.source}:${t.item.id}:${t.st.key}" ${t.stObj.done ? 'checked' : ''} class="w-4 h-4 accent-[#063833] cursor-pointer" />
+                  <input type="checkbox" data-prod-toggle="${t.item.source}:${t.item.id}:${t.st.key}" ${t.stObj.done ? 'checked' : ''} class="w-4 h-4 accent-[#d2927b] cursor-pointer" />
                 </td>
                 <td class="px-3 py-2 whitespace-nowrap">
                   <span class="px-2 py-0.5 rounded-full font-mono text-[10px] text-paper" style="background:${t.st.color}">${t.st.label}</span>
@@ -1762,7 +2296,7 @@
               <div class="p-3.5 rounded-xl bg-paper border border-rule"><div class="font-mono text-[10px] uppercase tracking-wider text-slate">Cadence Rule</div><div class="text-xs text-ink-muted mt-1">Plan: -7/-5/-2/0d · Daily: -3/-2/-1/0d</div></div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              ${[['week','Due Now & Next 7 Days'],['plan','13-Week Plan Only'],['story30','#30HariBercerita Only'],['all','All Upcoming']].map(([k,l]) => `
+              ${[['week','Due Now & Next 7 Days'],['reels','Weekly Series Only'],['story30','30-Day Challenge Only'],['all','All Upcoming']].map(([k,l]) => `
                 <button data-rf="${k}" class="px-2.5 py-1 rounded-md border text-[11px] font-mono ${rf===k ? 'bg-coral text-paper border-coral' : 'bg-paper border-rule text-ink-muted hover:bg-paper-soft'}">${l}</button>
               `).join('')}
             </div>
@@ -1866,12 +2400,19 @@
         container.querySelectorAll('[data-hub-sub]').forEach(btn => btn.addEventListener('click', () => {
           state.hubSubTab = btn.dataset.hubSub; saveState(); renderHub(container); bindPageTitleInputs(container);
         }));
-        container.querySelectorAll('[data-pil-field]').forEach(el => el.addEventListener('input', () => {
-          const [idxStr, field] = el.dataset.pilField.split(':');
-          const idx = Number(idxStr);
-          if (state.pillars && state.pillars[idx]) {
-            state.pillars[idx][field] = el.value;
-            saveState();
+        container.querySelectorAll('[data-pdef-edit]').forEach(inp => inp.addEventListener('input', () => {
+          const [pKey, field] = inp.dataset.pdefEdit.split(':');
+          const d = getPillarDefs().find(x => x.key === pKey);
+          if (!d) return;
+          d[field] = inp.value;
+          saveState();
+          if (field === 'name') {
+            container.querySelectorAll(`option[data-pdef-opt="${pKey}"]`).forEach(opt => {
+              opt.textContent = d.name || pKey.toUpperCase();
+            });
+            container.querySelectorAll(`[data-pdef-label="${pKey}"]`).forEach(sp => {
+              sp.textContent = d.name || pKey.toUpperCase();
+            });
           }
         }));
         container.querySelectorAll('[data-pillar-card]').forEach(btn => btn.addEventListener('click', () => {
@@ -1920,7 +2461,7 @@
           <div class="animate-spread space-y-4">
             <div class="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">31 &times; 24 Hourly Grid · December 2026</div>
+                <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">${getActiveMonthMeta().days} &times; 24 Hourly Grid · ${getActiveMonthMeta().label}</div>
                 ${editableHeadingHtml(isMood ? 'mood' : 'sleep', 'font-display text-2xl sm:text-3xl font-medium text-ink')}
               </div>
               <div class="flex items-center gap-2">
@@ -1929,9 +2470,51 @@
               </div>
             </div>
             <div class="p-4 rounded-xl bg-paper border border-rule shadow-sm space-y-3">
-              <div class="text-xs text-ink-muted">Pick a swatch, then click or drag across cells:</div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs text-ink-muted">Pick a swatch, then click or drag across cells:</div>
+                <label class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-rule bg-paper-soft/60 text-xs cursor-pointer select-none">
+                  <input type="checkbox" id="syncSleepMoodChk" ${state.syncSleepMood !== false ? 'checked' : ''} class="w-3.5 h-3.5 accent-[#d2927b]" />
+                  <span class="font-medium text-ink">Sync Sleep &amp; Mood</span>
+                </label>
+              </div>
               <div class="flex flex-wrap gap-2">${paletteHtml}</div>
             </div>
+            ${(() => {
+              const moodMap = Object.fromEntries(MOOD_STATES.map(x => [x.id, x]));
+              const sleepMap = Object.fromEntries(SLEEP_STATES.map(x => [x.id, x]));
+              const pills = [];
+              for (let d = startDay; d <= 31; d++) {
+                const sCounts = countMatrixForDay(state.sleepMatrix, d);
+                const mCounts = countMatrixForDay(state.moodMatrix, d);
+                const sHrs = Object.values(sCounts).reduce((a, b) => a + b, 0);
+                const mTop = topStateFromCounts(mCounts, MOOD_STATES);
+                const sTop = topStateFromCounts(sCounts, SLEEP_STATES);
+                const hRow = (state.healthLogs || []).find(r => r.date === `${getActiveMonthMeta().ym}-${String(d).padStart(2,'0')}`);
+                const hSleep = hRow && hRow.sleep ? hRow.sleep : 0;
+                if (!sHrs && !mTop && !hSleep) continue;
+                pills.push(`
+                  <div class="rounded-lg border p-2 text-center min-w-[82px] ${d === state.currentDay ? 'border-coral ring-2 ring-coral/35 bg-paper shadow-sm' : 'border-rule bg-paper'}">
+                    <div class="font-mono text-[10px] text-slate">${d} Dec</div>
+                    <div class="mt-1 flex items-center justify-center gap-1">
+                      ${sTop ? `<span class="w-3.5 h-3.5 rounded-sm inline-flex items-center justify-center font-mono text-[8px]" title="Sleep: ${sHrs}h" style="background:${sTop.color};color:${sTop.textColor}">${sTop.code}</span>` : ''}
+                      <span class="font-mono text-[10px] text-ink">${sHrs ? sHrs + 'h' : (hSleep ? hSleep + 'h*' : '—')}</span>
+                    </div>
+                    <div class="mt-1 flex items-center justify-center gap-1">
+                      ${mTop ? `<span class="px-1.5 py-0.5 rounded-full font-mono text-[9px]" style="background:${mTop.color};color:${mTop.textColor}">${escapeHtml(mTop.label)}</span>` : `<span class="font-mono text-[9px] text-ink-muted">No mood</span>`}
+                    </div>
+                  </div>
+                `);
+              }
+              return pills.length ? `
+                <div class="rounded-xl bg-paper-soft/50 border border-rule p-3 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">Sleep &harr; Mood Daily Sync</span>
+                    <span class="font-mono text-[10px] text-slate">* = from Apple Health</span>
+                  </div>
+                  <div class="flex gap-2 overflow-x-auto thin-scroll pb-1">${pills.join('')}</div>
+                </div>
+              ` : '';
+            })()}
             <div class="rounded-xl bg-paper border border-rule shadow-sm overflow-x-auto thin-scroll">
               <div class="inline-block min-w-max">
                 <div class="flex items-center bg-paper-soft border-b border-rule"><div class="w-12 shrink-0 px-2 py-1 font-mono text-[9px] text-slate text-right border-r border-rule">Day</div><div class="flex">${hourHeaders}</div></div>
@@ -1947,13 +2530,28 @@
             saveState(); renderMatrix(container, kind); bindPageTitleInputs(container);
           });
         });
+        document.getElementById('syncSleepMoodChk')?.addEventListener('change', e => {
+          state.syncSleepMood = e.target.checked;
+          saveState();
+          showToast(e.target.checked ? 'Sleep ↔ Mood sync enabled!' : 'Sleep ↔ Mood sync paused.');
+        });
         document.getElementById('toggleFullMonthBtn').addEventListener('click', () => { state.showFullMonth = !state.showFullMonth; saveState(); renderMatrix(container, kind); bindPageTitleInputs(container); });
 
         function applyCell(el) {
           const key = el.dataset.key;
           const brush = isMood ? state.activeMoodBrush : state.activeSleepBrush;
           if (brush === 'erase' || paintMode === 'erase') { delete matrix[key]; el.style.background = ''; el.style.color = ''; el.textContent = ''; }
-          else { matrix[key] = brush; const opt = defMap[brush]; el.style.background = opt.color; el.style.color = opt.textColor; el.textContent = opt.code; }
+          else {
+            matrix[key] = brush;
+            const opt = defMap[brush];
+            el.style.background = opt.color;
+            el.style.color = opt.textColor;
+            el.textContent = opt.code;
+            if (state.syncSleepMood !== false && !isMood && !state.moodMatrix[key]) {
+              const s2m = { deep: 'calm', light: 'calm', rem: 'tender', nap: 'warm', restless: 'anxious', insomnia: 'low' };
+              if (s2m[brush]) state.moodMatrix[key] = s2m[brush];
+            }
+          }
           saveState();
         }
         container.querySelectorAll('.matrix-cell').forEach(cell => {
@@ -2035,7 +2633,7 @@
 
             <form id="addStoryForm" class="p-3.5 rounded-xl bg-paper border border-rule grid grid-cols-1 sm:grid-cols-12 gap-2.5">
               <input id="storyDateInput" type="text" placeholder="Date (e.g. Jan 10)" class="sm:col-span-2 px-3 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs" />
-              <input id="storyIdeaInput" type="text" placeholder="Add a new #30HariBercerita idea..." required class="sm:col-span-5 px-3 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs" />
+              <input id="storyIdeaInput" type="text" placeholder="Add a new 30-Day Challenge idea..." required class="sm:col-span-5 px-3 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs" />
               <select id="storyFormatInput" class="sm:col-span-2 px-2.5 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs"><option>Photo</option><option>Clip</option><option>Reel</option><option>Carousel</option></select>
               <select id="storyPillarInput" class="sm:col-span-2 px-2.5 py-1.5 rounded-md border border-rule bg-paper-soft/40 text-xs">
                 <option value="My Pages">My Pages (Slice of Life)</option>
@@ -2101,7 +2699,7 @@
         container.innerHTML = `
           <div class="animate-spread space-y-5">
             <div>
-              <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">@pages_people_jakarta · Content Tracker CSV</div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">@yourhandle · Content Tracker CSV</div>
               ${editableHeadingHtml('tracker', 'font-display text-2xl sm:text-3xl font-medium text-ink')}
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -2185,7 +2783,7 @@
         const entry = getDayEntry(day);
         const moodTop = topStateFromCounts(countMatrixForDay(state.moodMatrix, day), MOOD_STATES);
         const sleepHrs = Object.values(countMatrixForDay(state.sleepMatrix, day)).reduce((a,b) => a+b, 0);
-        const themes = { paper: 'bg-paper text-ink border-rule', forest: 'hardcover-frame text-paper border-blush/20', peach: 'bg-gradient-to-br from-[#f6ece8] via-[#e4c2b9] to-[#d2927b] text-ink border-rule-strong' };
+        const themes = { paper: 'bg-paper text-ink border-rule', forest: 'hardcover-frame text-[#063833] border-[#063833]/15', peach: 'bg-gradient-to-br from-[#f6ece8] via-[#e4c2b9] to-[#d2927b] text-[#063833] border-[#063833]/15' };
         const cls = themes[state.postcardTheme] || themes.paper;
         const mutedCls = state.postcardTheme === 'forest' ? 'text-blush/80' : 'text-ink-muted';
 
@@ -2193,7 +2791,7 @@
           <div class="animate-spread max-w-3xl mx-auto space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">Exportable Summary · December ${day}, 2026</div>
+                <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate">Exportable Summary · ${getActiveMonthMeta().monthName} ${day}, ${getActiveMonthMeta().year}</div>
                 ${editableHeadingHtml('postcard', 'font-display text-2xl sm:text-3xl font-medium text-ink')}
               </div>
               <div class="flex items-center gap-2">
@@ -2205,7 +2803,7 @@
               <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
                 <div class="md:col-span-7 flex flex-col justify-between gap-5">
                   <div>
-                    <div class="font-mono text-[10px] uppercase tracking-[0.2em] ${mutedCls}">${escapeHtml(state.pageTitles.brandTitle)} · Dec ${String(day).padStart(2,'0')}, 2026</div>
+                    <div class="font-mono text-[10px] uppercase tracking-[0.2em] ${mutedCls}">${escapeHtml(state.pageTitles.brandTitle)} · ${getActiveMonthMeta().short} ${String(day).padStart(2,'0')}, ${getActiveMonthMeta().year}</div>
                     <h3 class="font-display text-2xl sm:text-3xl font-medium mt-2 leading-tight">${escapeHtml(entry.headline || 'A quiet page')}</h3>
                     ${entry.intention ? `<p class="font-display italic text-base mt-3 ${mutedCls}">&ldquo;${escapeHtml(entry.intention)}&rdquo;</p>` : ''}
                   </div>
@@ -2226,7 +2824,7 @@
 
         container.querySelectorAll('.theme-btn').forEach(btn => btn.addEventListener('click', () => { state.postcardTheme = btn.dataset.theme; saveState(); renderPostcard(container); bindPageTitleInputs(container); }));
         document.getElementById('copyPostcardBtn').addEventListener('click', () => {
-          const text = `${state.pageTitles.brandTitle} — Dec ${day}, 2026\n${entry.headline || 'A quiet page'}\n"${entry.intention || ''}"\n\n${entry.reflection || ''}\n\nMood: ${moodTop ? moodTop.label : '—'} | Sleep: ${sleepHrs}h`;
+          const text = `${state.pageTitles.brandTitle} — ${getActiveMonthMeta().short} ${day}, ${getActiveMonthMeta().year}\n${entry.headline || 'A quiet page'}\n"${entry.intention || ''}"\n\n${entry.reflection || ''}\n\nMood: ${moodTop ? moodTop.label : '—'} | Sleep: ${sleepHrs}h`;
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('Postcard text copied')).catch(() => fallbackCopy(text));
           else fallbackCopy(text);
         });
@@ -2403,7 +3001,7 @@
         }
         listEl.innerHTML = tasks.slice(0, 10).map(t => `
           <div class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg border border-rule bg-paper-soft/45 text-xs">
-            <input type="checkbox" data-snd-done="${t.src}:${t.id}:${t.stage}" class="w-3.5 h-3.5 accent-[#063833] cursor-pointer shrink-0" />
+            <input type="checkbox" data-snd-done="${t.src}:${t.id}:${t.stage}" class="w-3.5 h-3.5 accent-[#d2927b] cursor-pointer shrink-0" />
             <div class="min-w-0 flex-1">
               <div class="truncate font-medium text-ink">${escapeHtml(t.title)}</div>
               <div class="font-mono text-[10px] text-slate uppercase">${t.stage} · ${t.date} ${t.diff < 0 ? '(overdue)' : t.diff === 0 ? '(today)' : `(in ${t.diff}d)`}</div>
@@ -2418,11 +3016,859 @@
             obj.prod[st].done = true;
             saveState();
             playChime('ding');
-            refreshDueBadgeAndList();
+      refreshDueBadgeAndList();
             if (state.activeView === 'hub') render();
           }
         }));
       }
+
+      // ===================== COMBINED HABITS, MOOD & SLEEP TAB =====================
+      function renderWellness(container) {
+        const sub = state.wellnessSub || 'habits';
+        const tabs = [
+          ['habits', 'Habits & Streaks'],
+          ['mood', 'Mood Matrix'],
+          ['sleep', 'Sleep Matrix'],
+          ['health', 'Health Sync'],
+        ];
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-rule">
+              <div class="inline-flex rounded-full border border-rule bg-paper p-0.5 gap-0.5 shadow-sm">
+                ${tabs.map(([k, lbl]) => `
+                  <button data-wellness-sub="${k}" class="px-3 py-1 rounded-full text-xs font-medium transition-colors ${sub === k ? 'bg-forest text-paper shadow-sm' : 'text-ink-muted hover:text-ink hover:bg-paper-soft'}">${lbl}</button>
+                `).join('')}
+              </div>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">Habits · Mood · Sleep</span>
+            </div>
+            <div id="wellnessSubContainer"></div>
+          </div>
+        `;
+        container.querySelectorAll('[data-wellness-sub]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.wellnessSub = btn.dataset.wellnessSub;
+            saveState();
+            renderWellness(container);
+            bindPageTitleInputs(container);
+          });
+        });
+        const subEl = document.getElementById('wellnessSubContainer');
+        if (sub === 'mood') renderMatrix(subEl, 'mood');
+        else if (sub === 'sleep') renderMatrix(subEl, 'sleep');
+        else if (sub === 'health') renderHealthImport(subEl);
+        else renderHabits(subEl);
+        bindPageTitleInputs(subEl);
+      }
+
+
+      // ===================== HEALTH & FITBIT FILE IMPORT =====================
+      const APPLE_HEALTH_SEED = [];
+
+      function ensureHealthRows() {
+        if (!Array.isArray(state.healthLogs) || state.healthLogs.length === 0) {
+          state.healthLogs = JSON.parse(JSON.stringify(APPLE_HEALTH_SEED));
+        }
+        return state.healthLogs;
+      }
+
+      function upsertHealthRow(dateStr, patch) {
+        if (!dateStr) return;
+        const rows = ensureHealthRows();
+        let row = rows.find(r => r.date === dateStr);
+        if (!row) {
+          row = { date: dateStr, steps: 0, sleep: 0, hr: 0, stairs: 0 };
+          rows.push(row);
+        }
+        if (patch.steps != null && !isNaN(patch.steps)) row.steps = Math.round(patch.steps);
+        if (patch.sleep != null && !isNaN(patch.sleep)) row.sleep = Number(Number(patch.sleep).toFixed(1));
+        if (patch.hr != null && !isNaN(patch.hr)) row.hr = Math.round(patch.hr);
+        if (patch.stairs != null && !isNaN(patch.stairs)) row.stairs = Math.round(patch.stairs);
+      }
+
+      function normalizeDateKey(raw) {
+        if (!raw) return '';
+        const s = String(raw).trim();
+        const iso = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (iso) return `${iso[1]}-${String(iso[2]).padStart(2,'0')}-${String(iso[3]).padStart(2,'0')}`;
+        const mdy = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+        if (mdy) {
+          const yr = mdy[3].length === 2 ? '20' + mdy[3] : mdy[3];
+          return `${yr}-${String(mdy[1]).padStart(2,'0')}-${String(mdy[2]).padStart(2,'0')}`;
+        }
+        return s.slice(0, 10);
+      }
+
+      function parseFitbitOrCsv(text, filename) {
+        const lower = (filename || '').toLowerCase();
+        let count = 0;
+        const trimmed = text.trim();
+
+        // Apple Health XML mode (export.xml)
+        if (lower.endsWith('.xml') || trimmed.startsWith('<?xml') || trimmed.includes('<HealthData')) {
+          const stepsByDay = {};
+          const stairsByDay = {};
+          const hrSums = {};
+          const hrCounts = {};
+          const sleepMinsByDay = {};
+          const recRe = /<Record\s+([^>]+)\/>/g;
+          let m;
+          const attr = (str, name) => {
+            const am = str.match(new RegExp(name + '="([^"]*)"'));
+            return am ? am[1] : '';
+          };
+          while ((m = recRe.exec(text)) !== null) {
+            const attrs = m[1];
+            const type = attr(attrs, 'type');
+            if (!type) continue;
+            const startRaw = attr(attrs, 'startDate');
+            const dKey = normalizeDateKey(startRaw);
+            if (!dKey) continue;
+            if (type === 'HKQuantityTypeIdentifierStepCount') {
+              const v = parseFloat(attr(attrs, 'value'));
+              if (!isNaN(v)) { stepsByDay[dKey] = (stepsByDay[dKey] || 0) + v; count++; }
+            } else if (type === 'HKQuantityTypeIdentifierFlightsClimbed') {
+              const v = parseFloat(attr(attrs, 'value'));
+              if (!isNaN(v)) { stairsByDay[dKey] = (stairsByDay[dKey] || 0) + v; count++; }
+            } else if (type === 'HKQuantityTypeIdentifierHeartRate' || type === 'HKQuantityTypeIdentifierRestingHeartRate') {
+              const v = parseFloat(attr(attrs, 'value'));
+              if (!isNaN(v)) {
+                hrSums[dKey] = (hrSums[dKey] || 0) + v;
+                hrCounts[dKey] = (hrCounts[dKey] || 0) + 1;
+                count++;
+              }
+            } else if (type === 'HKCategoryTypeIdentifierSleepAnalysis') {
+              const val = attr(attrs, 'value');
+              if (val && val.includes('Asleep')) {
+                const sDt = new Date(startRaw.replace(' ', 'T').replace(/ (\+|\-)(\d{2})(\d{2})$/, '$1$2:$3'));
+                const eRaw = attr(attrs, 'endDate');
+                const eDt = new Date(eRaw.replace(' ', 'T').replace(/ (\+|\-)(\d{2})(\d{2})$/, '$1$2:$3'));
+                const mins = (eDt - sDt) / 60000;
+                if (mins > 0 && mins < 1440) {
+                  const wakeKey = normalizeDateKey(eRaw) || dKey;
+                  sleepMinsByDay[wakeKey] = (sleepMinsByDay[wakeKey] || 0) + mins;
+                  count++;
+                }
+              }
+            }
+          }
+          Object.entries(stepsByDay).forEach(([d, v]) => upsertHealthRow(d, { steps: v }));
+          Object.entries(stairsByDay).forEach(([d, v]) => upsertHealthRow(d, { stairs: v }));
+          Object.entries(hrSums).forEach(([d, v]) => upsertHealthRow(d, { hr: v / hrCounts[d] }));
+          Object.entries(sleepMinsByDay).forEach(([d, v]) => upsertHealthRow(d, { sleep: v / 60 }));
+          return count;
+        }
+
+        // JSON mode (Google Takeout Fitbit exports: steps-*.json, sleep-*.json, resting_heart_rate-*.json, floors/elevation)
+        if (lower.endsWith('.json') || trimmed.startsWith('[') || trimmed.startsWith('{')) {
+          let parsed;
+          try { parsed = JSON.parse(trimmed); } catch (e) { throw new Error('Invalid JSON file.'); }
+          const arr = Array.isArray(parsed) ? parsed : (parsed.rows || parsed.data || [parsed]);
+
+          const stepTotals = {};
+          const stairTotals = {};
+          arr.forEach(item => {
+            if (!item || typeof item !== 'object') return;
+            const dKey = normalizeDateKey(item.date || item.dateOfSleep || item.dateTime || item.timestamp || '');
+            if (!dKey) return;
+
+            // Our own simple JSON schema {date, steps, sleep, hr, stairs}
+            if ('steps' in item || 'sleep' in item || 'hr' in item || 'stairs' in item) {
+              upsertHealthRow(dKey, {
+                steps: item.steps != null ? Number(item.steps) : null,
+                sleep: item.sleep != null ? Number(item.sleep) : null,
+                hr: item.hr != null ? Number(item.hr) : null,
+                stairs: item.stairs != null ? Number(item.stairs) : null,
+              });
+              count++;
+              return;
+            }
+            // Fitbit sleep-*.json
+            if (item.minutesAsleep != null) {
+              upsertHealthRow(dKey, { sleep: Number(item.minutesAsleep) / 60 });
+              count++;
+              return;
+            }
+            // Fitbit resting_heart_rate-*.json
+            if (item.value && item.value.restingHeartRate != null) {
+              upsertHealthRow(dKey, { hr: Number(item.value.restingHeartRate) });
+              count++;
+              return;
+            }
+            // Fitbit steps-*.json / altitude/floors-*.json
+            if (item.value != null && !isNaN(Number(item.value))) {
+              if (lower.includes('floor') || lower.includes('stair') || lower.includes('elevation')) {
+                stairTotals[dKey] = (stairTotals[dKey] || 0) + Number(item.value);
+              } else {
+                stepTotals[dKey] = (stepTotals[dKey] || 0) + Number(item.value);
+              }
+              count++;
+            }
+          });
+          Object.entries(stepTotals).forEach(([d, v]) => upsertHealthRow(d, { steps: v }));
+          Object.entries(stairTotals).forEach(([d, v]) => upsertHealthRow(d, { stairs: v }));
+          return count;
+        }
+
+        // CSV mode (Date, Steps, Sleep_Hours, Heart_Rate, Stairs/Floors)
+        const lines = trimmed.split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) throw new Error('CSV needs a header row and at least 1 data row.');
+        const delim = lines[0].includes('\t') ? '\t' : ',';
+        const headers = lines[0].split(delim).map(h => h.replace(/"/g, '').trim().toLowerCase());
+        const findCol = (pats) => headers.findIndex(h => pats.some(p => h.includes(p)));
+        const iDate = findCol(['date', 'day', 'tanggal']);
+        const iSteps = findCol(['step', 'langkah']);
+        const iSleep = findCol(['sleep', 'tidur']);
+        const iHr = findCol(['heart', 'hr', 'bpm', 'pulse']);
+        const iStairs = findCol(['stair', 'floor', 'flight', 'tangga']);
+        if (iDate === -1) throw new Error('Could not find a "Date" column in the CSV.');
+
+        for (let r = 1; r < lines.length; r++) {
+          const cols = lines[r].split(delim).map(c => c.replace(/"/g, '').trim());
+          const dKey = normalizeDateKey(cols[iDate]);
+          if (!dKey) continue;
+          const patch = {};
+          if (iSteps !== -1 && cols[iSteps] !== '') patch.steps = Number(cols[iSteps].replace(/,/g, ''));
+          if (iSleep !== -1 && cols[iSleep] !== '') {
+            const v = Number(cols[iSleep].replace(/,/g, ''));
+            patch.sleep = headers[iSleep].includes('min') ? v / 60 : v;
+          }
+          if (iHr !== -1 && cols[iHr] !== '') patch.hr = Number(cols[iHr].replace(/,/g, ''));
+          if (iStairs !== -1 && cols[iStairs] !== '') patch.stairs = Number(cols[iStairs].replace(/,/g, ''));
+          upsertHealthRow(dKey, patch);
+          count++;
+        }
+        return count;
+      }
+
+      function renderHealthImport(container) {
+        const rows = [...ensureHealthRows()].sort((a, b) => b.date.localeCompare(a.date));
+        const latest = rows[0] || { date: '—', steps: 0, sleep: 0, hr: 0, stairs: 0 };
+        const maxSteps = Math.max(1000, ...rows.map(r => r.steps || 0));
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">Apple Health &amp; Fitbit Import</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-medium text-ink">Health &amp; Activity Log</h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3.5 py-1.5 rounded-full bg-forest text-paper text-xs font-medium cursor-pointer hover:opacity-90 transition-opacity">
+                  ↑ Import Apple Health / CSV / JSON
+                  <input id="fitbitFileInput" type="file" accept=".xml,.csv,.json,.tsv,.txt" multiple class="hidden" />
+                </label>
+                ${rows.length ? `<button id="clearHealthBtn" class="px-3 py-1.5 rounded-full border border-rule bg-paper text-xs font-mono text-ink-muted hover:text-coral hover:border-coral/40">Clear all</button>` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="rounded-2xl border border-rule bg-paper p-3.5 shadow-sm">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">Latest Steps</p>
+                <p class="font-display text-2xl text-ink mt-1">${latest.steps ? latest.steps.toLocaleString() : '—'}</p>
+                <p class="font-mono text-[10px] text-ink-muted mt-0.5">${escapeHtml(latest.date)}</p>
+              </div>
+              <div class="rounded-2xl border border-rule bg-paper p-3.5 shadow-sm">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">Sleep</p>
+                <p class="font-display text-2xl text-ink mt-1">${latest.sleep ? latest.sleep + ' h' : '—'}</p>
+                <p class="font-mono text-[10px] text-ink-muted mt-0.5">${escapeHtml(latest.date)}</p>
+              </div>
+              <div class="rounded-2xl border border-rule bg-paper p-3.5 shadow-sm">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">Heart Rate</p>
+                <p class="font-display text-2xl text-ink mt-1">${latest.hr ? latest.hr + ' bpm' : '—'}</p>
+                <p class="font-mono text-[10px] text-ink-muted mt-0.5">${escapeHtml(latest.date)}</p>
+              </div>
+              <div class="rounded-2xl border border-rule bg-paper p-3.5 shadow-sm">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">Stairs / Floors</p>
+                <p class="font-display text-2xl text-ink mt-1">${latest.stairs ? latest.stairs : '—'}</p>
+                <p class="font-mono text-[10px] text-ink-muted mt-0.5">${escapeHtml(latest.date)}</p>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-dashed border-rule bg-paper-soft/45 p-4 text-xs text-ink-muted leading-relaxed">
+              <strong class="text-ink">Works offline with:</strong>
+              Apple Health (<code class="font-mono text-[11px]">export.xml</code> from Health app → profile picture → Export All Health Data), Fitbit JSON files (<code class="font-mono text-[11px]">steps-*.json</code>, <code class="font-mono text-[11px]">sleep-*.json</code>),
+              your own CSV (<code class="font-mono text-[11px]">Date, Steps, Sleep_Hours, Heart_Rate, Stairs</code>), or you can select multiple files at once — everything merges cleanly by date inside your browser.
+            </div>
+
+            <form id="manualHealthForm" class="grid grid-cols-2 sm:grid-cols-6 gap-2 rounded-2xl border border-rule bg-paper p-3 shadow-sm">
+              <input id="mhDate" type="date" value="${getActiveMonthMeta().ym}-${String(state.currentDay).padStart(2, '0')}" class="px-2.5 py-1.5 rounded-lg border border-rule bg-paper-soft/50 text-xs font-mono text-ink" />
+              <input id="mhSteps" type="number" min="0" placeholder="Steps" class="px-2.5 py-1.5 rounded-lg border border-rule bg-paper-soft/50 text-xs text-ink" />
+              <input id="mhSleep" type="number" min="0" step="0.1" placeholder="Sleep (hrs)" class="px-2.5 py-1.5 rounded-lg border border-rule bg-paper-soft/50 text-xs text-ink" />
+              <input id="mhHr" type="number" min="0" placeholder="HR (bpm)" class="px-2.5 py-1.5 rounded-lg border border-rule bg-paper-soft/50 text-xs text-ink" />
+              <input id="mhStairs" type="number" min="0" placeholder="Stairs" class="px-2.5 py-1.5 rounded-lg border border-rule bg-paper-soft/50 text-xs text-ink" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-ink text-paper text-xs font-medium hover:opacity-90">+ Save Day</button>
+            </form>
+
+            ${rows.length === 0 ? `
+              <div class="rounded-2xl border border-rule bg-paper py-10 px-4 text-center">
+                <p class="font-display text-lg text-ink">No health data imported yet</p>
+                <p class="text-xs text-ink-muted mt-1">Tap <strong>↑ Import Fitbit CSV / JSON</strong> above or add today's numbers manually.</p>
+              </div>
+            ` : `
+              <div class="rounded-2xl border border-rule bg-paper overflow-x-auto shadow-sm">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-rule bg-paper-soft/60 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                      <th class="px-3 py-2.5">Date</th>
+                      <th class="px-3 py-2.5">Steps</th>
+                      <th class="px-3 py-2.5">Sleep</th>
+                      <th class="px-3 py-2.5">Heart Rate</th>
+                      <th class="px-3 py-2.5">Stairs</th>
+                      <th class="px-3 py-2.5 text-right"></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-rule text-xs">
+                    ${rows.map(r => {
+                      const pct = Math.min(100, Math.round(((r.steps || 0) / maxSteps) * 100));
+                      return `
+                        <tr class="hover:bg-paper-soft/40">
+                          <td class="px-3 py-2 font-mono text-ink whitespace-nowrap">${escapeHtml(r.date)}</td>
+                          <td class="px-3 py-2 min-w-[130px]">
+                            <div class="flex items-center gap-2">
+                              <span class="font-mono text-ink">${r.steps ? r.steps.toLocaleString() : '—'}</span>
+                              <div class="flex-1 h-1.5 rounded-full bg-paper-soft overflow-hidden"><div class="h-full bg-forest rounded-full" style="width:${pct}%"></div></div>
+                            </div>
+                          </td>
+                          <td class="px-3 py-2 font-mono text-ink">${r.sleep ? r.sleep + ' h' : '—'}</td>
+                          <td class="px-3 py-2 font-mono text-ink">${r.hr ? r.hr + ' bpm' : '—'}</td>
+                          <td class="px-3 py-2 font-mono text-ink">${r.stairs ? r.stairs : '—'}</td>
+                          <td class="px-3 py-2 text-right">
+                            <button data-hdel="${escapeHtml(r.date)}" class="px-1.5 py-0.5 rounded border border-rule font-mono text-[10px] text-coral hover:bg-coral/10">✕</button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        `;
+
+        document.getElementById('fitbitFileInput')?.addEventListener('change', async e => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          let total = 0;
+          for (const f of files) {
+            try {
+              const txt = await f.text();
+              total += parseFitbitOrCsv(txt, f.name);
+            } catch (err) {
+              showToast(`${f.name}: ${err.message}`);
+            }
+          }
+          saveState();
+          showToast(total ? `Imported ${total} health record(s)!` : 'No matching records found.');
+          renderHealthImport(container);
+        });
+
+        document.getElementById('manualHealthForm')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const d = document.getElementById('mhDate')?.value;
+          if (!d) return;
+          const v = id => {
+            const raw = document.getElementById(id)?.value;
+            return raw === '' || raw == null ? null : Number(raw);
+          };
+          upsertHealthRow(d, { steps: v('mhSteps'), sleep: v('mhSleep'), hr: v('mhHr'), stairs: v('mhStairs') });
+          saveState();
+          showToast(`Saved health log for ${d}`);
+          renderHealthImport(container);
+        });
+
+        document.getElementById('clearHealthBtn')?.addEventListener('click', () => {
+          state.healthLogs = [];
+          saveState();
+          renderHealthImport(container);
+          showToast('Cleared imported health logs.');
+        });
+
+        container.querySelectorAll('[data-hdel]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const d = btn.dataset.hdel;
+            state.healthLogs = ensureHealthRows().filter(r => r.date !== d);
+            saveState();
+            renderHealthImport(container);
+          });
+        });
+      }
+
+      // ===================== DAY & TRAVEL PLANNER =====================
+      const PLANNER_CATS = [
+        { key: 'cafe', label: '☕ Cafe', cls: 'bg-amber-100 text-amber-900 border-amber-200' },
+        { key: 'food', label: '🍜 Food', cls: 'bg-orange-100 text-orange-900 border-orange-200' },
+        { key: 'explore', label: '🗺️ Explore', cls: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
+        { key: 'shoot', label: '📸 Shoot', cls: 'bg-rose-100 text-rose-900 border-rose-200' },
+        { key: 'transit', label: '🚆 Transit', cls: 'bg-sky-100 text-sky-900 border-sky-200' },
+        { key: 'stay', label: '🏡 Stay', cls: 'bg-indigo-100 text-indigo-900 border-indigo-200' },
+        { key: 'rest', label: '🌙 Rest', cls: 'bg-stone-200 text-stone-800 border-stone-300' },
+      ];
+
+      function getPlannerDay(day) {
+        if (!state.dayPlans) state.dayPlans = {};
+        const key = String(day);
+        if (!state.dayPlans[key]) {
+          if (false) {
+          } else {
+            state.dayPlans[key] = { theme: '', city: '', stops: [] };
+          }
+        }
+        return state.dayPlans[key];
+      }
+
+      function renderPlanner(container) {
+        const day = state.currentDay;
+        const plan = getPlannerDay(day);
+        const title = state.pageTitles?.planner || DEFAULT_PAGE_TITLES.planner;
+        const stops = plan.stops || [];
+
+        const stopsHtml = stops.length === 0
+          ? `<div class="rounded-2xl border border-dashed border-rule bg-paper-soft/40 py-10 px-4 text-center">
+               <p class="font-display text-lg text-ink">No stops planned for ${getActiveMonthMeta().short} ${day} yet</p>
+               <p class="text-xs text-ink-muted mt-1">Add a cafe, train, spot to visit, or slow afternoon plan below.</p>
+             </div>`
+          : stops.map((s, idx) => {
+              const cat = PLANNER_CATS.find(c => c.key === s.cat) || PLANNER_CATS[2];
+              const mapUrl = s.place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.place)}` : '';
+              return `
+                <div class="relative flex gap-3 sm:gap-4 group">
+                  <div class="flex flex-col items-center shrink-0 w-14 pt-1">
+                    <span class="font-mono text-[11px] font-medium text-ink">${escapeHtml(s.time || '--:--')}</span>
+                    ${idx < stops.length - 1 ? '<span class="w-px flex-1 bg-rule mt-1.5 min-h-[24px]"></span>' : ''}
+                  </div>
+                  <div class="flex-1 rounded-2xl border border-rule bg-paper p-3.5 sm:p-4 shadow-sm mb-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-mono ${cat.cls}">${cat.label}</span>
+                          ${s.place ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-mono text-forest hover:underline truncate max-w-[260px]">📍 ${escapeHtml(s.place)} ↗</a>` : ''}
+                        </div>
+                        <p class="font-display text-base sm:text-lg text-ink mt-1.5 leading-snug">${escapeHtml(s.title)}</p>
+                        ${s.note ? `<p class="text-xs text-ink-muted mt-1 leading-relaxed">${escapeHtml(s.note)}</p>` : ''}
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button data-plan-move="-1" data-idx="${idx}" title="Move up" class="px-1.5 py-1 rounded border border-rule text-[10px] font-mono text-ink-muted hover:text-ink hover:bg-paper-soft ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}">↑</button>
+                        <button data-plan-move="1" data-idx="${idx}" title="Move down" class="px-1.5 py-1 rounded border border-rule text-[10px] font-mono text-ink-muted hover:text-ink hover:bg-paper-soft ${idx === stops.length - 1 ? 'opacity-30 pointer-events-none' : ''}">↓</button>
+                        <button data-plan-del="${idx}" title="Remove stop" class="px-1.5 py-1 rounded border border-rule text-[10px] font-mono text-coral hover:bg-coral/10">✕</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">Itinerary · Travel &amp; Slow Days</p>
+                ${editableHeadingHtml('planner', 'font-display text-2xl sm:text-3xl font-medium text-ink')}
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="planPrevDay" class="px-2.5 py-1 rounded-full border border-rule bg-paper text-xs font-mono text-ink hover:bg-paper-soft">← Prev</button>
+                <span class="px-3 py-1 rounded-full bg-forest text-paper text-xs font-mono">${getActiveMonthMeta().short} ${day}, ${getActiveMonthMeta().year}</span>
+                <button id="planNextDay" class="px-2.5 py-1 rounded-full border border-rule bg-paper text-xs font-mono text-ink hover:bg-paper-soft">Next →</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 rounded-2xl border border-rule bg-paper p-3.5 shadow-sm">
+              <div class="sm:col-span-7">
+                <label class="block font-mono text-[10px] uppercase tracking-wider text-ink-muted mb-1">Day Vibe / Itinerary Title</label>
+                <input id="planThemeInput" type="text" value="${escapeHtml(plan.theme)}" placeholder="e.g. Bandung Day 1 · Cafes & Bookshops"
+                  class="w-full px-3 py-1.5 rounded-lg border border-rule bg-paper-soft/50 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-coral/40" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block font-mono text-[10px] uppercase tracking-wider text-ink-muted mb-1">City / Area</label>
+                <input id="planCityInput" type="text" value="${escapeHtml(plan.city)}" placeholder="e.g. South Jakarta"
+                  class="w-full px-3 py-1.5 rounded-lg border border-rule bg-paper-soft/50 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-coral/40" />
+              </div>
+              <div class="sm:col-span-2 flex items-end gap-1.5">
+                <button id="planClearDay" class="w-full px-2.5 py-1.5 rounded-lg border border-rule text-xs font-mono text-ink-muted hover:text-coral hover:border-coral/40 transition-colors">Clear day</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div class="lg:col-span-8">
+                ${stopsHtml}
+              </div>
+
+              <form id="planAddForm" class="lg:col-span-4 rounded-2xl border border-rule bg-paper p-4 shadow-sm space-y-3 lg:sticky lg:top-20">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-ink-muted">Add a Stop / Plan</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-mono text-[10px] text-ink-muted mb-1">Time</label>
+                    <input id="planTime" type="time" value="10:00"
+                      class="w-full px-2.5 py-1.5 rounded-lg border border-rule bg-paper-soft/50 text-xs font-mono text-ink" />
+                  </div>
+                  <div>
+                    <label class="block font-mono text-[10px] text-ink-muted mb-1">Type</label>
+                    <select id="planCat" class="w-full px-2 py-1.5 rounded-lg border border-rule bg-paper-soft/50 text-xs text-ink">
+                      ${PLANNER_CATS.map(c => `<option value="${c.key}">${c.label}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-mono text-[10px] text-ink-muted mb-1">What are you doing?</label>
+                  <input id="planTitle" type="text" required placeholder="e.g. Matcha stop & sketch"
+                    class="w-full px-3 py-1.5 rounded-lg border border-rule bg-paper-soft/50 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-coral/40" />
+                </div>
+                <div>
+                  <label class="block font-mono text-[10px] text-ink-muted mb-1">Place (links to Google Maps)</label>
+                  <input id="planPlace" type="text" placeholder="e.g. Kemang Raya, Jakarta"
+                    class="w-full px-3 py-1.5 rounded-lg border border-rule bg-paper-soft/50 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-coral/40" />
+                </div>
+                <div>
+                  <label class="block font-mono text-[10px] text-ink-muted mb-1">Note / tip (optional)</label>
+                  <textarea id="planNote" rows="2" placeholder="Reservation name, outfit, film tip..."
+                    class="w-full px-3 py-1.5 rounded-lg border border-rule bg-paper-soft/50 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-coral/40"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2 rounded-lg bg-forest text-paper text-xs font-medium hover:opacity-90 transition-opacity">
+                  + Add to ${getActiveMonthMeta().short} ${day} Plan
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('planPrevDay')?.addEventListener('click', () => {
+          stepDayAcrossMonths(-1); return;
+          saveState();
+          renderPlanner(container);
+        });
+        document.getElementById('planNextDay')?.addEventListener('click', () => {
+          stepDayAcrossMonths(1); return;
+          saveState();
+          renderPlanner(container);
+        });
+        document.getElementById('planThemeInput')?.addEventListener('input', e => {
+          getPlannerDay(day).theme = e.target.value;
+          saveState();
+        });
+        document.getElementById('planCityInput')?.addEventListener('input', e => {
+          getPlannerDay(day).city = e.target.value;
+          saveState();
+        });
+        document.getElementById('planClearDay')?.addEventListener('click', () => {
+          getPlannerDay(day).stops = [];
+          saveState();
+          renderPlanner(container);
+          showToast(`Cleared plan for ${getActiveMonthMeta().short} ${day}.`);
+        });
+
+        document.getElementById('planAddForm')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const titleVal = (document.getElementById('planTitle')?.value || '').trim();
+          if (!titleVal) return;
+          const pDay = getPlannerDay(day);
+          pDay.stops.push({
+            id: 'p_' + Date.now(),
+            time: document.getElementById('planTime')?.value || '',
+            cat: document.getElementById('planCat')?.value || 'explore',
+            title: titleVal,
+            place: (document.getElementById('planPlace')?.value || '').trim(),
+            note: (document.getElementById('planNote')?.value || '').trim(),
+          });
+          pDay.stops.sort((a, b) => String(a.time).localeCompare(String(b.time)));
+          saveState();
+          showToast(`Added to ${getActiveMonthMeta().short} ${day} itinerary!`);
+          renderPlanner(container);
+        });
+
+        container.querySelectorAll('[data-plan-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.planDel);
+            getPlannerDay(day).stops.splice(idx, 1);
+            saveState();
+            renderPlanner(container);
+          });
+        });
+
+        container.querySelectorAll('[data-plan-move]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            const delta = Number(btn.dataset.planMove);
+            const list = getPlannerDay(day).stops;
+            const target = idx + delta;
+            if (target < 0 || target >= list.length) return;
+            const tmp = list[idx];
+            list[idx] = list[target];
+            list[target] = tmp;
+            saveState();
+            renderPlanner(container);
+          });
+        });
+      }
+
+      // ===================== WEATHER PREDICTIONS & GOOGLE MAPS =====================
+      const DEFAULT_WEATHER_LOC = { name: 'Tap Locate Me or search city', lat: -6.2088, lng: 106.8456 };
+      let weatherCache = null;
+
+      function getWeatherLoc() {
+        if (!state.weatherLoc || typeof state.weatherLoc.lat !== 'number' || typeof state.weatherLoc.lng !== 'number') {
+          state.weatherLoc = { ...DEFAULT_WEATHER_LOC };
+        }
+        return state.weatherLoc;
+      }
+
+      function wmoInfo(code) {
+        const map = {
+          0: ['☀️', 'Clear sky'],
+          1: ['🌤️', 'Mainly clear'],
+          2: ['⛅', 'Partly cloudy'],
+          3: ['☁️', 'Overcast'],
+          45: ['🌫️', 'Foggy'],
+          48: ['🌫️', 'Rime fog'],
+          51: ['🌦️', 'Light drizzle'],
+          53: ['🌦️', 'Drizzle'],
+          55: ['🌧️', 'Heavy drizzle'],
+          61: ['🌧️', 'Light rain'],
+          63: ['🌧️', 'Moderate rain'],
+          65: ['🌧️', 'Heavy rain'],
+          80: ['🌦️', 'Rain showers'],
+          81: ['🌧️', 'Moderate showers'],
+          82: ['⛈️', 'Violent showers'],
+          95: ['⛈️', 'Thunderstorm'],
+          96: ['⛈️', 'Storm w/ hail'],
+          99: ['⛈️', 'Heavy storm'],
+        };
+        return map[code] || ['🌡️', 'Forecast'];
+      }
+
+      async function fetchWeatherFor(loc, force) {
+        const key = `${loc.lat.toFixed(3)},${loc.lng.toFixed(3)}`;
+        if (!force && weatherCache && weatherCache.key === key && (Date.now() - weatherCache.ts < 10 * 60 * 1000)) {
+          return weatherCache.data;
+        }
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Weather API unavailable');
+          const data = await res.json();
+          weatherCache = { key, ts: Date.now(), data };
+          return data;
+        } catch (err) {
+          throw new Error('Live weather unavailable');
+        }
+      }
+
+      function renderWeather(container) {
+        const loc = getWeatherLoc();
+        const title = state.pageTitles?.weather || DEFAULT_PAGE_TITLES.weather;
+        const mapsEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(loc.lat + ',' + loc.lng)}&z=15&output=embed`;
+        const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.lat + ',' + loc.lng)}`;
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">Live Forecast &amp; Location</p>
+                ${editableHeadingHtml('weather', 'font-display text-2xl sm:text-3xl font-medium text-ink')}
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="locateMeBtn" class="px-3 py-1.5 rounded-full bg-forest text-paper text-xs font-medium hover:opacity-90 transition-opacity">
+                  📍 Locate Me
+                </button>
+                <a href="${mapsLink}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full border border-rule bg-paper text-ink text-xs font-medium hover:bg-paper-soft transition-colors">
+                  Open Google Maps ↗
+                </a>
+                <button id="refreshWeatherBtn" class="px-3 py-1.5 rounded-full border border-rule bg-paper text-ink-muted text-xs font-mono hover:text-ink hover:bg-paper-soft transition-colors">
+                  ↻ Refresh
+                </button>
+              </div>
+            </div>
+
+            <form id="weatherSearchForm" class="flex flex-wrap items-center gap-2 rounded-xl border border-rule bg-paper p-2.5 shadow-sm">
+              <input id="weatherCityInput" type="text" value="${escapeHtml(loc.name)}" placeholder="Search city or neighborhood (e.g. Kemang, Bandung, Tokyo)..."
+                class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-rule bg-paper-soft/60 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-coral/40" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-ink text-paper text-xs font-medium hover:opacity-90 transition-opacity">Search Place</button>
+              <button type="button" id="pinToJournalBtn" class="px-3 py-1.5 rounded-lg border border-coral/40 bg-coral/10 text-coral text-xs font-medium hover:bg-coral/20 transition-colors">
+                + Stamp to Day ${state.currentDay}
+              </button>
+            </form>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-5 space-y-4">
+                <div id="weatherCurrentCard" class="rounded-2xl border border-rule bg-paper p-5 shadow-sm">
+                  <p class="font-mono text-[11px] uppercase tracking-wider text-ink-muted">Current Weather</p>
+                  <p class="mt-2 text-sm text-ink-muted">Loading live forecast for ${escapeHtml(loc.name)}…</p>
+                </div>
+
+                <div class="rounded-2xl border border-rule bg-paper p-4 shadow-sm">
+                  <div class="flex items-center justify-between mb-3">
+                    <p class="font-mono text-[11px] uppercase tracking-wider text-ink-muted">7-Day Prediction</p>
+                    <span class="font-mono text-[10px] text-ink-muted">via Open-Meteo</span>
+                  </div>
+                  <div id="weatherForecastGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
+                    <div class="col-span-full text-xs text-ink-muted py-4 text-center">Fetching 7-day forecast…</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 rounded-2xl border border-rule bg-paper overflow-hidden shadow-sm flex flex-col">
+                <div class="px-4 py-2.5 border-b border-rule flex flex-wrap items-center justify-between gap-2 bg-paper-soft/60">
+                  <div>
+                    <p class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">Google Maps · Current Pin</p>
+                    <p class="text-sm font-medium text-ink">${escapeHtml(loc.name)}</p>
+                  </div>
+                  <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-paper border border-rule text-ink-muted">${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}</span>
+                </div>
+                <div class="relative flex-1 min-h-[340px] bg-paper-soft">
+                  <iframe
+                    title="Google Maps location preview"
+                    src="${mapsEmbed}"
+                    class="w-full h-full min-h-[340px] border-0"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                  ></iframe>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const statusNote = (msg) => {
+          const el = document.getElementById('weatherCurrentCard');
+          if (el) el.innerHTML = `<p class="font-mono text-[11px] uppercase tracking-wider text-ink-muted">Current Weather</p><p class="mt-2 text-sm text-coral">${escapeHtml(msg)}</p>`;
+        };
+
+        async function loadAndPaint(force) {
+          try {
+            const data = await fetchWeatherFor(getWeatherLoc(), force);
+            const cur = data.current || {};
+            const daily = data.daily || {};
+            const [icon, desc] = wmoInfo(cur.weather_code);
+            const curCard = document.getElementById('weatherCurrentCard');
+            if (curCard) {
+              curCard.innerHTML = `
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <p class="font-mono text-[10px] uppercase tracking-wider text-ink-muted">${escapeHtml(getWeatherLoc().name)}</p>
+                    <div class="mt-1 flex items-baseline gap-2">
+                      <span class="font-display text-4xl font-medium text-ink">${Math.round(cur.temperature_2m ?? 0)}°C</span>
+                      <span class="text-sm text-ink-muted">${escapeHtml(desc)}</span>
+                    </div>
+                  </div>
+                  <span class="text-4xl leading-none" aria-hidden="true">${icon}</span>
+                </div>
+                <div class="mt-4 pt-3 border-t border-rule grid grid-cols-3 gap-2 text-center">
+                  <div class="rounded-lg bg-paper-soft/70 p-2">
+                    <p class="font-mono text-[10px] text-ink-muted">Feels Like</p>
+                    <p class="text-sm font-medium text-ink">${Math.round(cur.apparent_temperature ?? cur.temperature_2m ?? 0)}°C</p>
+                  </div>
+                  <div class="rounded-lg bg-paper-soft/70 p-2">
+                    <p class="font-mono text-[10px] text-ink-muted">Humidity</p>
+                    <p class="text-sm font-medium text-ink">${Math.round(cur.relative_humidity_2m ?? 0)}%</p>
+                  </div>
+                  <div class="rounded-lg bg-paper-soft/70 p-2">
+                    <p class="font-mono text-[10px] text-ink-muted">Wind</p>
+                    <p class="text-sm font-medium text-ink">${Math.round(cur.wind_speed_10m ?? 0)} km/h</p>
+                  </div>
+                </div>
+              `;
+            }
+
+            const fg = document.getElementById('weatherForecastGrid');
+            if (fg && Array.isArray(daily.time)) {
+              fg.innerHTML = daily.time.map((dtStr, i) => {
+                const dt = new Date(dtStr + 'T12:00:00');
+                const dayLbl = i === 0 ? 'Today' : dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+                const [dIcon, dDesc] = wmoInfo(daily.weather_code?.[i]);
+                const hi = Math.round(daily.temperature_2m_max?.[i] ?? 0);
+                const lo = Math.round(daily.temperature_2m_min?.[i] ?? 0);
+                const rain = daily.precipitation_probability_max?.[i] ?? 0;
+                return `
+                  <div class="rounded-xl border border-rule bg-paper-soft/50 p-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="font-mono text-[10px] font-medium text-ink truncate">${escapeHtml(dayLbl)}</p>
+                      <p class="text-[11px] text-ink-muted truncate">${escapeHtml(dDesc)}</p>
+                      <p class="font-mono text-[10px] text-coral mt-0.5">💧 ${rain}%</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-xl leading-none">${dIcon}</div>
+                      <p class="font-mono text-[11px] text-ink mt-1">${hi}° <span class="text-ink-muted">/ ${lo}°</span></p>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+            }
+          } catch (err) {
+            statusNote('Live weather could not load right now (check connection or try Refresh).');
+          }
+        }
+
+        document.getElementById('refreshWeatherBtn')?.addEventListener('click', () => loadAndPaint(true));
+
+        document.getElementById('locateMeBtn')?.addEventListener('click', () => {
+          if (!navigator.geolocation) {
+            showToast('Geolocation is not supported in this browser.');
+            return;
+          }
+          showToast('Finding your current location…');
+          navigator.geolocation.getCurrentPosition(
+            async pos => {
+              const lat = pos.coords.latitude;
+              const lng = pos.coords.longitude;
+              let name = `My Location (${lat.toFixed(3)}, ${lng.toFixed(3)})`;
+              try {
+                const rev = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=14`);
+                if (rev.ok) {
+                  const j = await rev.json();
+                  const a = j.address || {};
+                  const parts = [a.suburb || a.neighbourhood || a.village || a.town || a.city, a.city_district || a.state].filter(Boolean);
+                  if (parts.length) name = parts.join(', ');
+                }
+              } catch (e) {}
+              state.weatherLoc = { name, lat, lng };
+              saveState();
+              weatherCache = null;
+              showToast('Location updated!');
+              renderWeather(container);
+            },
+            () => {
+              showToast('Location permission denied — search a place manually instead.');
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+          );
+        });
+
+        document.getElementById('weatherSearchForm')?.addEventListener('submit', async e => {
+          e.preventDefault();
+          const q = (document.getElementById('weatherCityInput')?.value || '').trim();
+          if (!q) return;
+          try {
+            const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en&format=json`);
+            const j = await res.json();
+            if (j.results && j.results.length > 0) {
+              const r = j.results[0];
+              const name = [r.name, r.admin1 || r.country].filter(Boolean).join(', ');
+              state.weatherLoc = { name, lat: r.latitude, lng: r.longitude };
+              saveState();
+              weatherCache = null;
+              showToast(`Moved pin to ${r.name}`);
+              renderWeather(container);
+            } else {
+              showToast('Place not found — try a nearby city name.');
+            }
+          } catch (err) {
+            showToast('Could not search location right now.');
+          }
+        });
+
+        document.getElementById('pinToJournalBtn')?.addEventListener('click', () => {
+          const entry = getDayEntry(state.currentDay);
+          const cur = weatherCache?.data?.current;
+          const stamp = cur
+            ? `📍 ${getWeatherLoc().name} · ${Math.round(cur.temperature_2m)}°C ${wmoInfo(cur.weather_code)[0]} ${wmoInfo(cur.weather_code)[1]}`
+            : `📍 ${getWeatherLoc().name}`;
+          entry.intention = entry.intention ? `${entry.intention} (${stamp})` : stamp;
+          saveState();
+          showToast(`Stamped to Day ${state.currentDay} Flipbook!`);
+        });
+
+        loadAndPaint(false);
+      }
+
+
 
       const soundModal = document.getElementById('soundModal');
       document.getElementById('soundReminderBtn').addEventListener('click', () => {
@@ -2462,9 +3908,11 @@
         }
       }, 30000);
 
-      refreshDueBadgeAndList();
-      // ===================== ACCESS CODE LOCK (GOOGLE SHEETS + APPS SCRIPT) =====================
-      // Paste your deployed Google Apps Script Web App URL (ending in /exec) right here:
+
+      function scheduleDriveAutoSave() {}
+      function setDriveStatus() {}
+
+      // ===================== LYNK.ID ACCESS CODE GATE (SAFARI-PROOF JSONP) =====================
       const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwTq0SQnlrMpsp39MsucP1TNActid56ZJuq6OYzmGtZOTN30t8ET34n6nay20zYOUwmVQ/exec';
       const ACCESS_KEY = 'dicapture_verified_access_code';
 
